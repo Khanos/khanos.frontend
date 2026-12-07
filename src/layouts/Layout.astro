@@ -27,7 +27,7 @@ interface Props {
 const { description, title, anonymous = false, authorName = 'Epilef Rodriguez', ownerPage = false, article = false, language, socialImage = '/img/logo-v2.png', homepage = false, writing = false } = Astro.props;
 const lang = (language || Astro.url.searchParams.get('lang')) === 'es' ? 'es' : 'en';
 setDefaultLang(lang);
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site || Astro.url.origin);
+const canonicalUrl = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site || Astro.url.origin);
 const portfolio = homepage || writing;
 if ((homepage || (writing && !article)) && lang === 'es') canonicalUrl.searchParams.set('lang', 'es');
 if (writing && !article) {
