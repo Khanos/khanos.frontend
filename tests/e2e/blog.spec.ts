@@ -21,7 +21,7 @@ for (const language of ['en', 'es']) {
     await expect(page.locator('title')).toHaveCount(1);
     await expect(page).toHaveTitle(`${language === 'en' ? 'Article' : 'Artículo'} 6`);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', `${language === 'en' ? 'Article' : 'Artículo'} 6`);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://epilef.app/blog/${language}/6-state-of-devs-2026-ai-workflow`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.epilef.app/blog/${language}/6-state-of-devs-2026-ai-workflow`);
     await expect(page.locator('main .prose strong').first()).toHaveText('useful');
     await expect(page.locator('[data-chart="code"]')).toBeVisible();
     await page.locator('.chart-row').focus();
@@ -53,8 +53,8 @@ test('dynamic sitemap lists both languages from API data', async ({ request }) =
   expect(response.headers()['content-type']).toContain('application/xml');
   const xml = await response.text();
   expect(xml.match(/<loc>/g)).toHaveLength(12);
-  expect(xml).toContain('https://epilef.app/blog/en/6-state-of-devs-2026-ai-workflow');
-  expect(xml).toContain('https://epilef.app/blog/es/6-state-of-devs-2026-ai-workflow');
+  expect(xml).toContain('https://www.epilef.app/blog/en/6-state-of-devs-2026-ai-workflow');
+  expect(xml).toContain('https://www.epilef.app/blog/es/6-state-of-devs-2026-ai-workflow');
 });
 
 for (const language of ['en', 'es']) {
@@ -91,7 +91,7 @@ for (const language of ['en', 'es']) {
         await page.keyboard.press('Escape');
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
         expect(await page.locator('.journal-container').evaluate(node => node.getBoundingClientRect().width)).toBeLessThanOrEqual(1280);
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://epilef.app/blog${language === 'es' ? '?lang=es' : ''}`);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.epilef.app/blog${language === 'es' ? '?lang=es' : ''}`);
         await settlePage(page);
         await page.screenshot({ path: testInfo.outputPath(`listing-${width}.png`), fullPage: true });
         await page.locator('.journal-featured .journal-card-title a').click();
@@ -136,7 +136,7 @@ test('pagination, empty archives and missing optional metadata remain usable', a
   await expect(page.locator('.journal-card')).toHaveCount(3);
   await expect(page.locator('.journal-featured')).toHaveCount(0);
   await expect(page).toHaveTitle('Writing | khanos_ · Page 2');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://epilef.app/blog?page=2');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.epilef.app/blog?page=2');
   await page.getByRole('link', { name: 'Previous' }).click();
   await expect(page.locator('.journal-card')).toHaveCount(25);
   await request.get(`${fixtureOrigin}/__mode?value=blog-empty`);
@@ -169,7 +169,7 @@ test('settings preserve language and theme across homepage, index and article na
   await page.locator('#site-settings label').nth(1).click();
   await expect(page).toHaveURL(/\/blog\/en\/6-state-of-devs.*lang=en/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://epilef.app/blog/en/6-state-of-devs-2026-ai-workflow');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.epilef.app/blog/en/6-state-of-devs-2026-ai-workflow');
   await page.locator('.journal-back').click();
   await expect(page.locator('h1')).toHaveText('Writing');
   await expect(page.locator('html')).not.toHaveClass(/dark/);

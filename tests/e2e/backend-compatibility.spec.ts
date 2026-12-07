@@ -179,8 +179,11 @@ test('public short links support padded legacy and large codes with truthful mis
     expect(response.headers().location).toBe(`https://example.com/${destination}`);
     expect(response.headers()['cache-control']).toBe('no-store');
   }
-  expect((await request.get('/9999', { maxRedirects: 0 })).headers().location).toBe('/');
-  expect((await request.get('/9007199254740992', { maxRedirects: 0 })).headers().location).toBe('/');
+  for (const path of ['/9999', '/9007199254740992', '/missing-page']) {
+    const missing = await request.get(path, { maxRedirects: 0 });
+    expect(missing.status()).toBe(404);
+    expect(missing.headers().location).toBeUndefined();
+  }
   await request.get(`${fixtureOrigin}/__mode?value=db-failure`);
   const unavailable = await request.get('/9376', { maxRedirects: 0 });
   expect(unavailable.status()).toBe(503);

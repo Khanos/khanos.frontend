@@ -10,8 +10,8 @@ carousel, and project dialogs are retained. No dependency or client island was a
 - English title: `Epilef Rodriguez | Senior Full-Stack Engineer`
 - English H1: `Senior Full-Stack Engineer`
 - English description: `Senior Full-Stack Engineer based in Spain, specializing in React, TypeScript, Node.js, and scalable web applications for international teams.`
-- English canonical: `https://epilef.app/` (including requests with `?lang=en`).
-- Spanish canonical: `https://epilef.app/?lang=es`.
+- English canonical: `https://www.epilef.app/` (including requests with `?lang=en`).
+- Spanish canonical: `https://www.epilef.app/?lang=es`.
 - Tracking parameters are excluded from canonicals. Existing article paths retain
   their path-based canonical convention.
 - Reciprocal English/Spanish and default language alternates are emitted in the
@@ -86,8 +86,6 @@ see [Experience audit](experience-audit.md) for remaining historical link checks
 - Check production indexing, sitemap discovery, and real-user Core Web Vitals in
   Search Console after deployment. Local checks do not establish ranking or field
   performance. The existing large JavaScript bundle can be investigated separately.
-- Consider adding translated homepage entries to the sitemap; reciprocal head
-  alternates already describe the existing query-based language URLs.
 
 ## References
 

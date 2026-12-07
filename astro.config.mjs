@@ -14,16 +14,27 @@ const development = process.env.NODE_ENV !== 'production';
 const env = loadEnv(development ? 'development' : 'production', fileURLToPath(new URL('.', import.meta.url)), 'PUBLIC_');
 const backend = parseBackendBase(process.env.PUBLIC_BACKEND_API_URL || env.PUBLIC_BACKEND_API_URL, development);
 
+const site = 'https://www.epilef.app/';
+
 // https://astro.build/config
 export default defineConfig({
   integrations: [
     mdx(),
     tailwind(), 
     robotsTxt(), 
-    sitemap({ customSitemaps: ['https://epilef.app/blog-sitemap.xml'] }),
+    sitemap({
+      customPages: ['/?lang=es', '/blog?lang=es'].map((path) => new URL(path, site).href),
+      customSitemaps: [new URL('/blog-sitemap.xml', site).href],
+      filter: (url) => !/^\/(?:admin\/blog|url)(?:\/|$)/.test(new URL(url).pathname),
+      serialize: (item) => {
+        const url = new URL(item.url);
+        url.pathname = url.pathname.replace(/\/+$/, '') || '/';
+        return { ...item, url: url.href };
+      },
+    }),
     react(), 
   ],
-  site: 'https://epilef.app/',
+  site,
   // Keep backend assets and authorize only HTTPS public Blob blog paths.
   image: { remotePatterns: [
     { protocol: backend.protocol.slice(0, -1), hostname: backend.hostname, port: backend.port, pathname: '/blog-assets/**' },
