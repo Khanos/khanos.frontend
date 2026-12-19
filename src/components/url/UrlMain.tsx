@@ -11,11 +11,11 @@ const t: (key: any) => any = useTranslations(document.documentElement.lang as an
 export const UrlMain = () => {
   const [url, setUrl] = useState('');
   const [warning, setWarning] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [urlList, setUrlList] = useState<urlShortenerType[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [retryUntil, setRetryUntil] = useState(0);
-  const blocked = loading || retryUntil > Date.now();
+  const blocked = loading || retryUntil > 0;
   useEffect(() => {
     if (!retryUntil) return;
     const timer = setTimeout(() => setRetryUntil(0), Math.max(0, retryUntil - Date.now()));
@@ -60,7 +60,34 @@ export const UrlMain = () => {
     } catch (error) { setWarning(feedback(error)); }
     finally { setLoading(false); }
   };
-  useEffect(() => { fetchPage(); }, []);
+  useEffect(() => {
+    let active = true;
+    gerUrlList()
+      .then(response => {
+        if (!active) return;
+        setUrlList(
+          response.data
+            .filter((record, index) => response.data.findIndex(item => item.short_url === record.short_url) === index)
+            .sort((a, b) => a._id.localeCompare(b._id)),
+        );
+        setNext(response.pagination.next);
+      })
+      .catch(error => {
+        if (!active) return;
+        if (!(error instanceof ApiRequestError) || error.status !== 429) {
+          setWarning(t('url').fetchError);
+        } else if (!error.retryAfter) {
+          setWarning(t('url').rateLimited);
+        } else {
+          setRetryUntil(Date.now() + error.retryAfter * 1000);
+          setWarning(t('url').rateLimitedRetry.replace('{seconds}', String(error.retryAfter)));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   const addUrl = async () => {
     if (blocked) return;

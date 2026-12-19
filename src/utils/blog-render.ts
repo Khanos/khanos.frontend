@@ -11,6 +11,7 @@ import { blogAsset } from '../services/blog';
 const markdown = new MarkdownIt({
   html: true,
   highlight: (code, language) => renderToStaticMarkup(createElement(SyntaxHighlighter, {
+    // oxlint-disable-next-line react/no-children-prop
     language: language || 'text', useInlineStyles: false, children: code,
   })),
 });

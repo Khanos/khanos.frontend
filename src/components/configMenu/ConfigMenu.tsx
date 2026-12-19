@@ -11,8 +11,10 @@ type ConfigMenuProps = {
 const ConfigMenu = (props: ConfigMenuProps) => {
   const { lang } = props;
   const t: tLang = useTranslations(lang as 'en' | 'es');
-  const [theme, setTheme] = useState('');
-  const [language, setLanguage] = useState('');
+  const [theme, setTheme] = useState(() =>
+    localStorage.getItem('theme') || (document.documentElement.classList.contains('dark') ? 'dark' : 'light'),
+  );
+  const [language, setLanguage] = useState(lang);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const toggleMenu = () => {
@@ -26,7 +28,7 @@ const ConfigMenu = (props: ConfigMenuProps) => {
     document.documentElement.classList.toggle('dark');
   }
 
-  const toggleLanguage = (e: any) => {
+  const toggleLanguage = () => {
     const lang = language === 'en' ? 'es' : 'en';
     let currentUrl = window.location.href;
     let nextUrl = new URL(currentUrl);
@@ -49,15 +51,8 @@ const ConfigMenu = (props: ConfigMenuProps) => {
   }
 
   useEffect(() => {
-    if(!theme) {
-      const storedTheme = localStorage.getItem('theme') || (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-      setTheme(storedTheme);
-      document.documentElement.classList[storedTheme === 'dark' ? "add" : "remove"]("dark")
-    }
-    if(!language) {
-      setLanguage(lang);
-    }
-  }, [theme, language]);
+    document.documentElement.classList[theme === 'dark' ? "add" : "remove"]("dark");
+  }, [theme]);
 
   return (
     <div className="dropdown inline-block relative" onKeyDown={event => {
