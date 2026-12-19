@@ -1,3 +1,4 @@
+import "../fire-lab";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { BlogPost } from "../../types/blog";
 import { blogAsset } from "../../services/blog";
