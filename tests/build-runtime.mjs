@@ -83,6 +83,24 @@ globalThis.fetch = async (input, init = {}) => {
 };
 
 const { default: handler } = await import('../.vercel/output/functions/_render.func/dist/server/entry.mjs');
+const staticAsset = name => readFile(new URL(`../.vercel/output/static/${name}`, import.meta.url), 'utf8');
+const site = 'https://www.epilef.app';
+const locations = xml => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+assert.match(await staticAsset('robots.txt'), /Sitemap: https:\/\/www\.epilef\.app\/sitemap-index\.xml/);
+assert.deepEqual(new Set(locations(await staticAsset('sitemap-index.xml'))),
+  new Set([`${site}/sitemap-0.xml`, `${site}/blog-sitemap.xml`]));
+const publicPages = locations(await staticAsset('sitemap-0.xml'));
+assert.ok(publicPages.includes(`${site}/?lang=es`));
+assert.ok(publicPages.includes(`${site}/blog?lang=es`));
+for (const location of publicPages) {
+  const url = new URL(location);
+  assert.equal(url.origin, site);
+  assert.ok(url.pathname === '/' || !url.pathname.endsWith('/'));
+  assert.doesNotMatch(url.pathname, /^\/(?:admin\/blog|url)(?:\/|$)/);
+}
+const archive = await handler.fetch(new Request(`${site}/blog/?lang=es`));
+assert.equal(archive.status, 200);
+assert.ok((await archive.text()).includes(`<link rel="canonical" href="${site}/blog?lang=es">`));
 for (const language of ['en', 'es']) {
   const slug = `${language}/6-state-of-devs-2026-ai-workflow`;
   const response = await handler.fetch(new Request(`https://epilef.app/blog/${slug}`));
@@ -96,7 +114,11 @@ for (const language of ['en', 'es']) {
 }
 const sitemap = await handler.fetch(new Request('https://epilef.app/blog-sitemap.xml'));
 assert.equal(sitemap.status, 200);
-assert.equal(((await sitemap.text()).match(/<loc>/g) || []).length, 12);
+const articles = locations(await sitemap.text());
+assert.equal(articles.length, 12);
+assert.ok(articles.every(url => url.startsWith(`${site}/blog/`)));
+const outsideArchive = await handler.fetch(new Request('https://www.epilef.app/blog?page=999'));
+assert.equal(outsideArchive.status, 404);
 const missing = await handler.fetch(new Request('https://epilef.app/blog/en/missing'));
 assert.equal(missing.status, 404);
 console.log('Built Vercel runtime: bilingual articles, sanitizer, charts, sitemap and 404 passed.');
@@ -163,7 +185,11 @@ for (const path of ['/0042', '/0000', '/200000000000001']) {
   assert.equal(response.headers.get('location'), urlRecord.original_url);
   assert.equal(response.headers.get('cache-control'), 'no-store');
 }
-assert.equal((await handler.fetch(publicUrlRequest('/9999'))).headers.get('location'), '/');
+for (const path of ['/9999', '/missing-page']) {
+  const response = await handler.fetch(publicUrlRequest(path));
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get('location'), null);
+}
 for (const path of ['/url', '/url/', '/%75rl', '/api/url-admin', '/api/url-admin/create', '/api/url-admin/delete/0042']) {
   const before = urlCalls;
   const response = await handler.fetch(publicUrlRequest(path));

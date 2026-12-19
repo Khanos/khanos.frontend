@@ -45,5 +45,5 @@ export function renderBlog(content: string, { article = false } = {}): string {
         return { tagName, attribs: attributes };
       },
     },
-  });
+  }).replace(/<p>\[\[fire-lab:(es|en)\]\]<\/p>/, '<fire-lab lang="$1"></fire-lab>');
 }

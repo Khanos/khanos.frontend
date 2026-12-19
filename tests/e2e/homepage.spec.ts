@@ -309,7 +309,7 @@ for (const lang of ['en', 'es']) {
       const response = await page.goto(`/?lang=${lang}&utm_source=test`);
       expect(response?.status()).toBe(200);
       const title = lang === 'en' ? 'Epilef Rodriguez | Senior Full-Stack Engineer' : 'Epilef Rodriguez | Ingeniero Full-Stack Senior';
-      const canonical = lang === 'en' ? 'https://epilef.app/' : 'https://epilef.app/?lang=es';
+      const canonical = lang === 'en' ? 'https://www.epilef.app/' : 'https://www.epilef.app/?lang=es';
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('title')).toHaveCount(1);
       await expect(page).toHaveTitle(title);
@@ -323,10 +323,10 @@ for (const lang of ['en', 'es']) {
         await expect(page.locator(`meta[property="${prefix}:title"]`)).toHaveAttribute('content', title);
         await expect(page.locator(`meta[property="${prefix}:description"]`)).toHaveAttribute('content', description!);
         await expect(page.locator(`meta[property="${prefix}:url"]`)).toHaveAttribute('content', canonical);
-        await expect(page.locator(`meta[property="${prefix}:image"]`)).toHaveAttribute('content', /^https:\/\/epilef.app\//);
+        await expect(page.locator(`meta[property="${prefix}:image"]`)).toHaveAttribute('content', /^https:\/\/www\.epilef\.app\//);
       }
-      await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://epilef.app/');
-      await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', 'https://epilef.app/?lang=es');
+      await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://www.epilef.app/');
+      await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', 'https://www.epilef.app/?lang=es');
       const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
       expect(person).toMatchObject({ '@type': 'Person', name: 'Epilef Rodriguez', homeLocation: { name: 'Spain' }, email: 'epilef.rodriguez@gmail.com' });
       expect(person).not.toHaveProperty('worksFor');
