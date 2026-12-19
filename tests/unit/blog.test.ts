@@ -65,3 +65,10 @@ it('keeps the article title as the only H1 and renders safe, highlighted code wi
   expect(html).not.toMatch(/<script|<img|style=/);
   expect(renderBlog('# Preview')).toContain('<h1>Preview</h1>');
 });
+it.each(['es', 'en'])('renders a single trusted %s fire lab outside code', lang => {
+  const marker = '[[fire-lab:' + lang + ']]';
+  const html = renderBlog(['`' + marker + '`', marker, marker, '<fire-lab onclick="bad()"></fire-lab>'].join('\n\n'));
+  expect(html).toContain('<code>' + marker + '</code>');
+  expect(html.match(/<fire-lab[^>]*>/g)).toEqual(['<fire-lab lang="' + lang + '">']);
+  expect(html).not.toContain('onclick');
+});

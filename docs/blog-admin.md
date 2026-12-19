@@ -168,3 +168,4 @@ npm using the installed dependencies; neither lockfile changed. Local Node is
 live MongoDB write test was performed. Run the build and dev browser suite
 sequentially: concurrent runs share Vite's dependency cache and can mix React
 production/development runtimes. The standalone rerun passed all browser checks.
+Place [[fire-lab:es]] or [[fire-lab:en]] in its own Markdown paragraph. Only the first demo mounts. Preview and articles use the same local component.
