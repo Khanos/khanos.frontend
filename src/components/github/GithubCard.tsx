@@ -5,19 +5,15 @@ const GithubCard: React.FC<GithubCardProps> = (props) => {
   const { commit, searchQuery } = props;
   const { author, commit: { message, author: { date, name } }, repository, html_url } = commit;
   const messageParts = highlightParts(message, searchQuery);
-  const getAvatar = () => {
-    if (author) {
-      return author.avatar_url;
-    }
-    const hash = Math.random().toString(36).substring(5);
-    return `https://gravatar.com/avatar/${hash}?s=200&d=robohash&r=x`;
-  }
+  const avatarUrl = author
+    ? author.avatar_url
+    : `https://gravatar.com/avatar/${encodeURIComponent(name || html_url)}?s=200&d=robohash&r=x`;
   return (
     <div
       className="flex flex-row max-sm:flex-col items-start rounded-lg bg-white shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:bg-neutral-700">
       <img
         className="h-auto w-40 max-sm:w-30 max-xs:w-20 rounded-t-lg object-cover md:h-auto md:!rounded-none md:!rounded-l-lg"
-        src={getAvatar()}
+        src={avatarUrl}
         alt="The avatar of an user" 
       />
       <div className="w-full flex flex-col justify-start p-4">

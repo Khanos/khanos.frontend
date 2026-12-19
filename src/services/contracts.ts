@@ -12,6 +12,7 @@ function validHttpUrl(value: unknown): value is string {
   } catch { return false; }
 }
 export function validOriginalUrl(value: unknown): value is string {
+  // oxlint-disable-next-line no-control-regex
   return validHttpUrl(value) && !/[\x00-\x1f\x7f]/.test(value) && !!new URL(value).hostname;
 }
 export function isUrlRecord(data: unknown): data is urlShortenerType {

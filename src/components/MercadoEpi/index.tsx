@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ProductList from './ProductList';
 import Sidebar from './/Sidebar';
 import productsData from '../../data/products.json';
@@ -12,31 +12,19 @@ interface Product {
   image: string;
 }
 
+const products: Product[] = productsData;
+const categories = Array.from(new Set(products.map((p) => p.category)));
+const types = Array.from(new Set(products.map((p) => p.type)));
+
 const MercadoEpi: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [types, setTypes] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
-  useEffect(() => {
-    setProducts(productsData);
-    setFilteredProducts(productsData);
-    const uniqueCategories = Array.from(new Set(productsData.map((p) => p.category)));
-    const uniqueTypes = Array.from(new Set(productsData.map((p) => p.type)));
-    setCategories(uniqueCategories);
-    setTypes(uniqueTypes);
-  }, []);
-
-  useEffect(() => {
-    const filtered = products.filter((product) => {
-      const categoryMatch = selectedCategories.length === 0 || selectedCategories.includes(product.category);
-      const typeMatch = selectedTypes.length === 0 || selectedTypes.includes(product.type);
-      return categoryMatch && typeMatch;
-    });
-    setFilteredProducts(filtered);
-  }, [selectedCategories, selectedTypes, products]);
+  const filteredProducts = products.filter((product) => {
+    const categoryMatch = selectedCategories.length === 0 || selectedCategories.includes(product.category);
+    const typeMatch = selectedTypes.length === 0 || selectedTypes.includes(product.type);
+    return categoryMatch && typeMatch;
+  });
 
   const handleCategoryChange = (category: string) => {
     setSelectedCategories((prev) =>

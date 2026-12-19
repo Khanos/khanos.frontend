@@ -69,6 +69,7 @@ export default function Editor({ id }: { id?: string }) {
   const [success, setSuccess] = useState("");
   const [preview, setPreview] = useState("");
   const [previewState, setPreviewState] = useState("");
+  const [now, setNow] = useState(() => Date.now());
   const [imageTarget, setImageTarget] = useState<{
     kind: "cover" | "inline";
     file?: File;
@@ -87,26 +88,32 @@ export default function Editor({ id }: { id?: string }) {
   const dirty = JSON.stringify(form) !== baseline;
   const allowLeave = useRef(false);
   const dirtyRef = useRef(false);
-  dirtyRef.current = dirty || !!busy || !!imageTarget;
+  useEffect(() => {
+    dirtyRef.current = dirty || !!busy || !!imageTarget;
+  }, [dirty, busy, imageTarget]);
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    adminRequest(`/${id}`, { signal: controller.signal }, isAdminPost)
-      .then((value) => {
-        if (controller.signal.aborted) return;
-        const next = fromPost(value);
-        setPost(value);
-        setForm(next);
-        setBaseline(JSON.stringify(next));
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) setError(error.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
+    void Promise.resolve().then(() => {
+      if (controller.signal.aborted) return;
+      setLoading(true);
+      setError("");
+      adminRequest(`/${id}`, { signal: controller.signal }, isAdminPost)
+        .then((value) => {
+          if (controller.signal.aborted) return;
+          const next = fromPost(value);
+          setPost(value);
+          setForm(next);
+          setBaseline(JSON.stringify(next));
+          setNow(Date.now());
+        })
+        .catch((error) => {
+          if (!controller.signal.aborted) setError(error.message);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    });
     return () => controller.abort();
   }, [id, reload]);
   useEffect(() => {
@@ -144,42 +151,47 @@ export default function Editor({ id }: { id?: string }) {
   }, []);
   useEffect(() => {
     const controller = new AbortController();
-    setPreview("");
-    if (!form.content) {
-      setPreviewState("Write Markdown to see the preview.");
-      return;
-    }
-    setPreviewState("Updating preview…");
-    const timer = setTimeout(() => {
-      adminRequest(
-        "/preview",
-        {
-          method: "POST",
-          body: JSON.stringify({ content: form.content }),
-          signal: controller.signal,
-        },
-        (value): value is { html: string } =>
-          isObject(value) && typeof value.html === "string",
-      )
-        .then((value) => {
-          if (!controller.signal.aborted) {
-            setPreview(value.html);
-            setPreviewState("");
-          }
-        })
-        .catch(() => {
-          if (!controller.signal.aborted)
-            setPreviewState(
-              "Preview unavailable. Edit the Markdown or try again.",
-            );
-        });
-    }, 300);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    void Promise.resolve().then(() => {
+      if (controller.signal.aborted) return;
+      setPreview("");
+      if (!form.content) {
+        setPreviewState("Write Markdown to see the preview.");
+        return;
+      }
+      setPreviewState("Updating preview…");
+      timer = setTimeout(() => {
+        adminRequest(
+          "/preview",
+          {
+            method: "POST",
+            body: JSON.stringify({ content: form.content }),
+            signal: controller.signal,
+          },
+          (value): value is { html: string } =>
+            isObject(value) && typeof value.html === "string",
+        )
+          .then((value) => {
+            if (!controller.signal.aborted) {
+              setPreview(value.html);
+              setPreviewState("");
+            }
+          })
+          .catch(() => {
+            if (!controller.signal.aborted)
+              setPreviewState(
+                "Preview unavailable. Edit the Markdown or try again.",
+              );
+          });
+      }, 300);
+    });
     return () => {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       controller.abort();
     };
   }, [form.content, reload]);
   function change<K extends keyof Form>(key: K, value: Form[K]) {
+    if (key === "publicationDate") setNow(Date.now());
     setForm((current) => {
       const next = { ...current, [key]: value };
       if (!manualSlug && (key === "title" || key === "language"))
@@ -629,7 +641,7 @@ export default function Editor({ id }: { id?: string }) {
               {busy === "published"
                 ? "Publishing…"
                 : form.publicationDate &&
-                    Date.parse(form.publicationDate) > Date.now()
+                    Date.parse(form.publicationDate) > now
                   ? "Schedule publication"
                   : "Publish"}
             </button>
