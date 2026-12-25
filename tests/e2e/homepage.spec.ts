@@ -294,9 +294,9 @@ test("smooth controls and trackpad scrolling stay in sync across resize", async 
   await page.keyboard.press("Home");
   await expect(range).toHaveText("Showing 1–1 of 10");
   await page.setViewportSize({ width: 768, height: 900 });
-  await expect(range).toHaveText("Showing 1–2 of 9");
+  await expect(range).toHaveText("Showing 1–2 of 10");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(range).toHaveText("Showing 1–3 of 9");
+  await expect(range).toHaveText("Showing 1–3 of 10");
 });
 
 for (const lang of ['en', 'es']) {

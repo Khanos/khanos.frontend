@@ -127,7 +127,7 @@ const experiments: LabProject[] = [
       const updateRange = () => {
         const { step, lastStart } = geometry();
         index = Math.min(lastStart, Math.round(track.scrollLeft / step));
-        const visible = Math.max(1, Math.floor((track.clientWidth + parseFloat(getComputedStyle(track).columnGap)) / step));
+        const visible = Math.max(1, Math.floor((track.clientWidth + parseFloat(getComputedStyle(track).columnGap) + 1) / step));
         range.textContent = (this.dataset.rangeTemplate ?? '')
           .replace('{first}', String(index + 1))
           .replace('{last}', String(Math.min(cards.length, index + visible)))
