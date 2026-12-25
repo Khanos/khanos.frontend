@@ -7,6 +7,14 @@ import portrait from '../assets/img/hero.png';
 interface Props { lang: 'en' | 'es' }
 const { lang } = Astro.props;
 const { hero, footer } = ui[lang];
+const titleLines = hero.title.split(' ').reduce<string[]>((lines, word) => {
+  if (word.toLowerCase() === 'de' && lines.length > 0) {
+    lines[lines.length - 1] += ` ${word}`;
+  } else {
+    lines.push(word);
+  }
+  return lines;
+}, []);
 ---
 <div class="editorial-hero">
   <div class="hero-topline">
@@ -15,7 +23,7 @@ const { hero, footer } = ui[lang];
   </div>
   <div class="hero-composition">
     <div class="hero-copy">
-      <h1 aria-label={hero.title}>{hero.title.split(' ').map((word) => <><span class:list={{ 'stack-word': word === 'Software' }}>{word}</span>{' '}</>)}</h1>
+      <h1 aria-label={hero.title}>{titleLines.map((line) => <><span class:list={{ 'stack-word': line === 'Software' }}>{line}</span>{' '}</>)}</h1>
       <p class="hero-technology">{hero.technology}</p>
       <p class="hero-location">{hero.location}</p>
       <p class="hero-intro">{hero.bio}</p>
