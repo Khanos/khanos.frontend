@@ -86,7 +86,10 @@ const { default: handler } = await import('../.vercel/output/functions/_render.f
 const staticAsset = name => readFile(new URL(`../.vercel/output/static/${name}`, import.meta.url), 'utf8');
 const site = 'https://www.epilef.app';
 const locations = xml => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-assert.match(await staticAsset('robots.txt'), /Sitemap: https:\/\/www\.epilef\.app\/sitemap-index\.xml/);
+const robots = await staticAsset('robots.txt');
+assert.match(robots, /Sitemap: https:\/\/www\.epilef\.app\/sitemap-index\.xml/);
+assert.match(robots, /Disallow: \/admin\//);
+assert.match(robots, /Disallow: \/api\//);
 assert.deepEqual(new Set(locations(await staticAsset('sitemap-index.xml'))),
   new Set([`${site}/sitemap-0.xml`, `${site}/blog-sitemap.xml`]));
 const publicPages = locations(await staticAsset('sitemap-0.xml'));
@@ -96,7 +99,7 @@ for (const location of publicPages) {
   const url = new URL(location);
   assert.equal(url.origin, site);
   assert.ok(url.pathname === '/' || !url.pathname.endsWith('/'));
-  assert.doesNotMatch(url.pathname, /^\/(?:admin\/blog|url)(?:\/|$)/);
+  assert.doesNotMatch(url.pathname, /^\/(?:admin\/blog|url|mercadoEpi)(?:\/|$)/);
 }
 const archive = await handler.fetch(new Request(`${site}/blog/?lang=es`));
 assert.equal(archive.status, 200);
@@ -106,7 +109,9 @@ for (const language of ['en', 'es']) {
   const response = await handler.fetch(new Request(`https://epilef.app/blog/${slug}`));
   assert.equal(response.status, 200, 'Built article must render without a fallback redirect');
   const html = await response.text();
-  assert.ok(html.includes(`<title>${language === 'es' ? 'Artículo' : 'Article'} 6</title>`));
+  assert.ok(html.includes(`<title>${language === 'es' ? 'Artículo' : 'Article'} 6 | khanos_</title>`));
+  assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
+  assert.ok(!html.includes('Your App Name'));
   assert.ok(html.includes('data-chart="code"'));
   assert.ok(html.includes('width:50%') || html.includes('width: 50%'));
   assert.ok(!html.includes('window.__blogAttack'));
@@ -117,6 +122,19 @@ assert.equal(sitemap.status, 200);
 const articles = locations(await sitemap.text());
 assert.equal(articles.length, 12);
 assert.ok(articles.every(url => url.startsWith(`${site}/blog/`)));
+const rss = await handler.fetch(new Request('https://www.epilef.app/rss.xml'));
+assert.equal(rss.status, 200);
+assert.match(rss.headers.get('content-type') || '', /application\/rss\+xml/);
+const rssBody = await rss.text();
+assert.ok(rssBody.includes('<rss version="2.0"'));
+assert.ok(rssBody.includes(`${site}/blog/en/6-state-of-devs-2026-ai-workflow`));
+const svgPage = await handler.fetch(new Request('https://www.epilef.app/svgToComponent'));
+assert.equal(svgPage.status, 200);
+const svgHtml = await svgPage.text();
+assert.ok(svgHtml.includes('<title>SVG to Component Converter | khanos_</title>'));
+const mercadoPage = await handler.fetch(new Request('https://www.epilef.app/mercadoEpi'));
+assert.equal(mercadoPage.status, 200);
+assert.ok((await mercadoPage.text()).includes('name="robots" content="noindex, nofollow"'));
 const outsideArchive = await handler.fetch(new Request('https://www.epilef.app/blog?page=999'));
 assert.equal(outsideArchive.status, 404);
 const missing = await handler.fetch(new Request('https://epilef.app/blog/en/missing'));

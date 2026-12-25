@@ -1,18 +1,17 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import SectionContainer from "../components/SectionContainer.astro";
-import { getLang, useTranslations } from '../i18n/utils';
-import GithubMain from '../components/github/GithubMain'
+import { ui } from '../i18n/ui';
+import GithubMain from '../components/github/GithubMain';
 
-type tLang = (str: any) => any;
-
-const lang = getLang();
-const t:tLang = useTranslations(lang);
+const lang = Astro.url.searchParams.get('lang') === 'es' ? 'es' : 'en';
+const meta = ui[lang].layouts.github;
 ---
 
 <Layout
-  title={t('layouts').github.title}
-  description={t('layouts').github.description}
+  title={meta.title}
+  description={meta.description}
+  language={lang}
 >
   <main class="px-4">
     <SectionContainer id="github" class="lg:max-w-6xl md:max-w-4xl py-16 md:py-36">

@@ -13,12 +13,20 @@ const es =  {
       description: `Reflexiones sobre ingeniería de software, arquitectura frontend, herramientas de desarrollo y un mundo tecnológico en constante evolución.`,
     },
     github: {
-      title: `GitHub Search 🤓`,
-      description: `Búsqueda personal de GitHub de Epilef Rodriguez. Aquí puedes encontrar commits recientes con palabras divertidas.`,
+      title: `Búsqueda de Commits en GitHub | khanos_`,
+      description: `Busca commits públicos recientes en GitHub por palabra clave en una isla interactiva de React creada por Epilef Rodriguez.`,
     },
     url: {
-      title: `URL Shortener 🤓`,
-      description: `Acortador de URL personal de Epilef Rodriguez. Aquí puedes acortar tus URLs.`,
+      title: `Acortador de URL | khanos_`,
+      description: `Acortador de URLs administrado por Epilef Rodriguez con redirecciones públicas.`,
+    },
+    svgToComponent: {
+      title: `Convertidor de SVG a Componente | khanos_`,
+      description: `Convierte código SVG en componentes de React, Vue, Angular o Svelte directamente en el navegador.`,
+    },
+    mercadoEpi: {
+      title: `Demo MercadoEpi | khanos_`,
+      description: `Experimento interactivo de catálogo y filtros de productos construido con React.`,
     },
   },
   nav: {

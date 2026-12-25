@@ -21,18 +21,46 @@ const lang = Astro.url.searchParams.get("lang") === "es" ? "es" : "en";
 const content = ui[lang];
 const { sections } = content;
 const site = Astro.site || new URL(Astro.url.origin);
-const person = {
+const personId = new URL('/#person', site).href;
+const websiteId = new URL('/#website', site).href;
+const pageUrl = lang === 'es' ? new URL('/?lang=es', site).href : site.href;
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  '@id': new URL('/#person', site).href,
-  name: 'Epilef Rodriguez',
-  url: site.href,
-  jobTitle: content.hero.title,
-  description: content.layouts.home.description,
-  homeLocation: { '@type': 'Country', name: 'Spain' },
-  email: content.footer.mail,
-  sameAs: ['https://linkedin.com/in/khanos', 'https://github.com/Khanos'],
-  knowsAbout: ['React', 'TypeScript', 'Node.js', 'API integrations', 'PostgreSQL', 'Frontend architecture', 'Software testing', 'AI-assisted development'],
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      name: 'Epilef Rodriguez | khanos_',
+      alternateName: 'khanos',
+      url: site.href,
+      inLanguage: ['en', 'es'],
+      publisher: { '@id': personId },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: content.layouts.home.title,
+      description: content.layouts.home.description,
+      inLanguage: lang,
+      isPartOf: { '@id': websiteId },
+      mainEntity: { '@id': personId },
+    },
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: 'Epilef Rodriguez',
+      alternateName: 'khanos',
+      url: site.href,
+      image: new URL('/img/og-default.png', site).href,
+      jobTitle: content.hero.title,
+      description: content.layouts.home.description,
+      homeLocation: { '@type': 'Country', name: 'Spain' },
+      email: content.footer.mail,
+      sameAs: ['https://linkedin.com/in/khanos', 'https://github.com/Khanos'],
+      knowsAbout: ['React', 'TypeScript', 'Node.js', 'API integrations', 'PostgreSQL', 'Frontend architecture', 'Software testing', 'AI-assisted development'],
+    },
+  ],
 };
 let posts: BlogPostSummary[] = [];
 let writingUnavailable = false;
@@ -53,7 +81,7 @@ try {
     <link rel="alternate" hreflang="x-default" href={site.href} />
     <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
     <meta property="og:locale:alternate" content={lang === 'es' ? 'en_GB' : 'es_ES'} />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(person).replace(/</g, '\\u003c')} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   </Fragment>
   <main id="main-content" tabindex="-1" class="portfolio-main">
     <SectionContainer id="home" class="portfolio-hero-section">

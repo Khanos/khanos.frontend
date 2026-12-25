@@ -13,12 +13,20 @@ const en =  {
       description: `Thoughts on software engineering, frontend architecture, developer tools, and the evolving world of technology.`,
     },
     github: {
-      title: `GitHub Search 🤓`,
-      description: `Epilef Rodriguez's personal GitHub search. Here you can find recent commits with fun words.`,
+      title: `GitHub Commit Search | khanos_`,
+      description: `Search recent public GitHub commits by keyword in an interactive React island built by Epilef Rodriguez.`,
     },
     url: {
-      title: `URL Shortener 🤓`,
-      description: `Epilef Rodriguez's personal URL shortener. Here you can shorten your URLs.`,
+      title: `URL Shortener | khanos_`,
+      description: `Owner-managed URL shortener by Epilef Rodriguez with public short-link redirects.`,
+    },
+    svgToComponent: {
+      title: `SVG to Component Converter | khanos_`,
+      description: `Convert raw SVG markup into React, Vue, Angular, or Svelte components directly in the browser.`,
+    },
+    mercadoEpi: {
+      title: `MercadoEpi Demo | khanos_`,
+      description: `Interactive product catalog and filter experiment built with React.`,
     },
   },
   nav: {

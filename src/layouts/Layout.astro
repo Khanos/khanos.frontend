@@ -17,25 +17,33 @@ interface Props {
   anonymous?: boolean
   authorName?: string
   ownerPage?: boolean
+  noindex?: boolean
   article?: boolean
   language?: string
   socialImage?: string
+  socialImageAlt?: string
   homepage?: boolean
   writing?: boolean
 }
 
-const { description, title, anonymous = false, authorName = 'Epilef Rodriguez', ownerPage = false, article = false, language, socialImage = '/img/logo-v2.png', homepage = false, writing = false } = Astro.props;
+const { description, title, anonymous = false, authorName = 'Epilef Rodriguez', ownerPage = false, noindex = false, article = false, language, socialImage = '/img/og-default.png', socialImageAlt, homepage = false, writing = false } = Astro.props;
 const lang = (language || Astro.url.searchParams.get('lang')) === 'es' ? 'es' : 'en';
 setDefaultLang(lang);
-const canonicalUrl = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site || Astro.url.origin);
+const site = Astro.site || Astro.url.origin;
+const canonicalUrl = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', site);
 const portfolio = homepage || writing;
+const skipIndex = ownerPage || noindex;
 if ((homepage || (writing && !article)) && lang === 'es') canonicalUrl.searchParams.set('lang', 'es');
 if (writing && !article) {
   const page = Astro.url.searchParams.get('page');
   if (page && /^[1-9]\d*$/.test(page) && Number(page) > 1) canonicalUrl.searchParams.set('page', String(Number(page)));
 }
 const canonical = canonicalUrl.href;
-const socialImageUrl = new URL(socialImage, Astro.site || Astro.url.origin).href;
+const socialImageUrl = new URL(socialImage, site).href;
+const usingDefaultSocialImage = socialImage === '/img/og-default.png';
+const resolvedImageAlt = socialImageAlt || title;
+const rssEnUrl = new URL('/rss.xml', site).href;
+const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
 ---
 <!doctype html>
 <html lang={lang} class={portfolio ? 'dark' : undefined} data-portfolio-page={portfolio ? 'true' : undefined} data-owner-page={ownerPage ? 'true' : undefined}>
@@ -50,26 +58,33 @@ const socialImageUrl = new URL(socialImage, Astro.site || Astro.url.origin).href
         document.documentElement.classList.toggle('dark', theme === 'dark');
       } catch { /* Keep the server-rendered theme when storage is unavailable. */ }
     </script>
-    {ownerPage && <meta name="robots" content="noindex, nofollow" />}
+    {skipIndex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Primary Meta Tags -->
     <title>{title}</title>
     {!anonymous && authorName && <meta name="author" content={authorName} />}
+    <link rel="alternate" type="application/rss+xml" title="Writing | khanos_ (EN)" href={rssEnUrl} />
+    <link rel="alternate" type="application/rss+xml" title="Artículos | khanos_ (ES)" href={rssEsUrl} />
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content={(article || anonymous) ? "article" : "website"}>
+    <meta property="og:site_name" content="Epilef Rodriguez | khanos_" />
+    <meta property="og:type" content={(article || anonymous) ? "article" : "website"} />
     <meta property="og:url" content={canonical} />
-    {!ownerPage && <link rel="canonical" href={canonical} />}
-    <meta property="og:title" content={title}>
-    <meta property="og:description" content={description}>
-    <meta property="og:image" content={socialImageUrl}>
+    {!skipIndex && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:alt" content={resolvedImageAlt} />
+    {usingDefaultSocialImage && <meta property="og:image:width" content="1200" />}
+    {usingDefaultSocialImage && <meta property="og:image:height" content="630" />}
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content={canonical} />
-    <meta property="twitter:title" content={title}>
-    <meta property="twitter:description" content={description}>
-    <meta property="twitter:image" content={socialImageUrl}>
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonical} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={resolvedImageAlt} />
     <slot name="head" />
 
     <!-- Apple -->
@@ -88,14 +103,13 @@ const socialImageUrl = new URL(socialImage, Astro.site || Astro.url.origin).href
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/manifest.json">
     <meta name="msapplication-TileColor" content="#111312">
-    <meta name="msapplication-TileImage" content="icons/ms-icon-144x144.png">
+    <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eeefee">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111312">
 
     <!-- Android -->
     <meta name="mobile-web-app-capable" content="yes">
-    <!-- Add to homescreen for Chrome on Android -->
-    <meta name="application-name" content="Your App Name">
+    <meta name="application-name" content="Epilef Rodriguez | khanos_">
     <link rel="icon" sizes="36x36" href="/android-icon-36x36.png">
     <link rel="icon" sizes="48x48" href="/android-icon-48x48.png">
     <link rel="icon" sizes="72x72" href="/android-icon-72x72.png">
@@ -103,7 +117,7 @@ const socialImageUrl = new URL(socialImage, Astro.site || Astro.url.origin).href
     <link rel="icon" sizes="144x144" href="/android-icon-144x144.png">
     <link rel="icon" sizes="192x192" href="/android-icon-192x192.png">
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     {!ownerPage && <ClientRouter />}
     <Analytics />
