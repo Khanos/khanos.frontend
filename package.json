@@ -7,6 +7,8 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro check && astro build",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
@@ -46,7 +48,8 @@
     "@types/markdown-it": "^14.2.0",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@types/sanitize-html": "^2.16.2",
-    "vite": "8.3.8",
+    "oxlint": "^1.98.0",
+    "vite": "8.4.0",
     "vitest": "^5.0.3"
   },
   "engines": {

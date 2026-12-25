@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   imageAccept,
   imageHelp,
@@ -17,16 +17,14 @@ export default function BlogImageUploader({
   const input = useRef<HTMLInputElement>(null);
   const helpId = useId();
   const [error, setError] = useState("");
-  const [preview, setPreview] = useState("");
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : ""),
+    [file],
+  );
   useEffect(() => {
-    if (!file) {
-      setPreview("");
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
   function choose(files: FileList | null) {
     if (disabled || !files?.length) return;
     const invalid =

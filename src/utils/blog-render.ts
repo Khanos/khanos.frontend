@@ -11,6 +11,7 @@ import { blogAsset } from '../services/blog';
 const markdown = new MarkdownIt({
   html: true,
   highlight: (code, language) => renderToStaticMarkup(createElement(SyntaxHighlighter, {
+    // oxlint-disable-next-line react/no-children-prop
     language: language || 'text', useInlineStyles: false, children: code,
   })),
 });
@@ -44,5 +45,5 @@ export function renderBlog(content: string, { article = false } = {}): string {
         return { tagName, attribs: attributes };
       },
     },
-  });
+  }).replace(/<p>\[\[fire-lab:(es|en)\]\]<\/p>/, '<fire-lab lang="$1"></fire-lab>');
 }

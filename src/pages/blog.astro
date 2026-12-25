@@ -11,6 +11,12 @@ const page = Number(pageParam);
 let result;
 try { result = await getBlogPage(lang, page, 25, 'publishedAt'); }
 catch { return new Response(lang === 'es' ? 'Los artículos no están disponibles temporalmente.' : 'Articles are temporarily unavailable.', { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
+if (page > Math.max(1, result.pagination.pages)) {
+  return new Response(lang === 'es' ? 'Página no encontrada.' : 'Page not found.', {
+    status: 404,
+    headers: { 'Cache-Control': 'no-store' },
+  });
+}
 Astro.response.headers.set('Cache-Control', blogCacheControl);
 const site = Astro.site || Astro.url.origin;
 const pageLabel = lang === 'es' ? 'Página' : 'Page';

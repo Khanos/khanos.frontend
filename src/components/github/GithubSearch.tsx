@@ -15,19 +15,22 @@ const  GithubSearch: React.FC<GithubSearchProps>  = (props) => {
   const [empty, setEmpty] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    setWarning('');
-    setEmpty(false);
-    setCommits([]);
-    if (!searchQuery.trim()) { setLoading(false); return; }
-    setLoading(true);
-    searchGithubCommits(searchQuery, controller.signal).then(data => {
+    void Promise.resolve().then(() => {
       if (controller.signal.aborted) return;
-      setCommits(data.items);
-      setEmpty(data.items.length === 0);
-    }).catch(() => {
-      if (!controller.signal.aborted) setWarning(t('github').fetchError);
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoading(false);
+      setWarning('');
+      setEmpty(false);
+      setCommits([]);
+      if (!searchQuery.trim()) { setLoading(false); return; }
+      setLoading(true);
+      searchGithubCommits(searchQuery, controller.signal).then(data => {
+        if (controller.signal.aborted) return;
+        setCommits(data.items);
+        setEmpty(data.items.length === 0);
+      }).catch(() => {
+        if (!controller.signal.aborted) setWarning(t('github').fetchError);
+      }).finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     });
     return () => controller.abort();
   }, [searchQuery, setLoading, setCommits]);

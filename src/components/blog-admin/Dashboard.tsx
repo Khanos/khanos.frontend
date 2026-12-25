@@ -15,25 +15,28 @@ export default function Dashboard() {
   const [success, setSuccess] = useState("");
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    setData(null);
-    const query = new URLSearchParams({
-      page: String(page),
-      limit: "25",
-      ...(status ? { status } : {}),
-      ...(language ? { language } : {}),
-    });
-    adminRequest(`?${query}`, { signal: controller.signal }, isAdminPage)
-      .then((value) => {
-        if (!controller.signal.aborted) setData(value);
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) setError(error.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+    void Promise.resolve().then(() => {
+      if (controller.signal.aborted) return;
+      setLoading(true);
+      setError("");
+      setData(null);
+      const query = new URLSearchParams({
+        page: String(page),
+        limit: "25",
+        ...(status ? { status } : {}),
+        ...(language ? { language } : {}),
       });
+      adminRequest(`?${query}`, { signal: controller.signal }, isAdminPage)
+        .then((value) => {
+          if (!controller.signal.aborted) setData(value);
+        })
+        .catch((error) => {
+          if (!controller.signal.aborted) setError(error.message);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    });
     return () => controller.abort();
   }, [status, language, page, reload]);
   async function remove(id: string, title: string) {

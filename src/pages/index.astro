@@ -20,7 +20,7 @@ import '../styles/portfolio.css';
 const lang = Astro.url.searchParams.get("lang") === "es" ? "es" : "en";
 const content = ui[lang];
 const { sections } = content;
-const site = Astro.site || new URL('https://epilef.app/');
+const site = Astro.site || new URL(Astro.url.origin);
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',

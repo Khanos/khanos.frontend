@@ -14,7 +14,7 @@ const isValidSVG = (svg: string) => {
 const replaceForReact = (svg: string) => {
   return svg.replace(/width=".*?"/, `width={${DEFAULT_SIZE}}`)
     .replace(/height=".*?"/, `height={${DEFAULT_SIZE}}`)
-    .replace(/<svg/, `<svg className={\`\${className} icon\`\} style={{ width: \`\${size}px\`, height: \`\${size}px\`, ...style }}`)
+    .replace(/<svg/, `<svg className={\`\${className} icon\`} style={{ width: \`\${size}px\`, height: \`\${size}px\`, ...style }}`)
     .replace(/class=".*?"/, '');
 }
 
