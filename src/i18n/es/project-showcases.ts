@@ -10,7 +10,7 @@ export const urlShowcase: ProjectShowcase = {
   description:
     "Crea, copia, lista y elimina enlaces cortos desde una interfaz exclusiva del propietario. Una ruta de Astro resuelve cada código numérico mediante la API del backend y redirige al destino almacenado.",
   purpose:
-    "Una herramienta full-stack práctica para convertir URLs largas en enlaces fáciles de compartir, con una separación clara entre la gestión privada y la resolución pública.",
+    "Una herramienta web práctica para convertir URLs largas en enlaces fáciles de compartir, con una separación clara entre la gestión privada y la resolución pública.",
   images: [
     {
       src: UrlImage,

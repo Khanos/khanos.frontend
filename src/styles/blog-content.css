@@ -7,12 +7,12 @@
   }
 
   .blog-content .survey-chart {
-    --track: #e7e5e4;
-    --ink: #292524;
-    --muted: #57534e;
-    --surface: #ffffffb8;
-    --border: #d6d3d1;
-    --bar: #cf087f;
+    --track: var(--folio-raised, #d6dcd8);
+    --ink: var(--folio-text, #181c1b);
+    --muted: var(--folio-muted, #545e5a);
+    --surface: var(--folio-surface, #e2e6e3);
+    --border: var(--folio-line, #c3cbc6);
+    --bar: var(--folio-accent, #0a6850);
     margin: 2rem 0;
     padding: clamp(1rem, 3vw, 1.5rem);
     border: 1px solid var(--border);
@@ -22,12 +22,12 @@
     min-width: 0;
   }
   html.dark .blog-content .survey-chart {
-    --track: #343434;
-    --ink: #f5f5f4;
-    --muted: #c4c4c4;
-    --surface: #191919c9;
-    --border: #454545;
-    --bar: #ff70ca;
+    --track: var(--folio-raised, #242a28);
+    --ink: var(--folio-text, #ecf1ee);
+    --muted: var(--folio-muted, #95a29c);
+    --surface: var(--folio-surface, #1a1e1d);
+    --border: var(--folio-line, #313936);
+    --bar: var(--folio-accent, #62e5bd);
   }
   .blog-content figcaption {
     display: flex;
@@ -165,14 +165,14 @@
 
   .blog-content .workplace-charts {
     margin: 2rem 0;
-    border: 1px solid #d6d3d1;
+    border: 1px solid var(--folio-line, #c3cbc6);
     border-radius: 1rem;
     padding: clamp(1rem, 3vw, 1.5rem);
-    background: #ffffffb8;
+    background: var(--folio-surface, #e2e6e3);
   }
   html.dark .blog-content .workplace-charts {
-    border-color: #454545;
-    background: #191919c9;
+    border-color: var(--folio-line, #313936);
+    background: var(--folio-surface, #1a1e1d);
   }
   .blog-content .workplace-charts .survey-chart:not(.compact) {
     border: 0;

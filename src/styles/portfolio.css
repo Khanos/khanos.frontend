@@ -1,17 +1,40 @@
-/* Shared portfolio identity. Opt in through Layout for the homepage and Writing. */
-html[data-portfolio-page] {
-  --folio-bg: #eeede7;
-  --folio-surface: #e6e4dc;
-  --folio-raised: #dedcd4;
-  --folio-text: #20201f;
-  --folio-secondary: #4f504b;
-  --folio-muted: #606159;
-  --folio-accent: #a60068;
-  --folio-onaccent: #fff;
-  --folio-line: #cdcdc3;
+/* Shared Carbón, Ceniza y Menta palette tokens across all pages. */
+:root {
+  --folio-bg: #eeefee;
+  --folio-surface: #e4e6e5;
+  --folio-raised: #d8dbd9;
+  --folio-text: #161918;
+  --folio-secondary: #404644;
+  --folio-muted: #535b58;
+  --folio-accent: #067355;
+  --folio-accent-hover: #045c44;
+  --folio-accent-soft: rgb(6 115 85 / 0.1);
+  --folio-accent-border: rgb(6 115 85 / 0.38);
+  --folio-onaccent: #f4fbf8;
+  --folio-line: #c4c9c7;
+  --folio-stage-a: #3a403e;
+  --folio-stage-b: #9cb5ac;
   --folio-mono:
     ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-
+}
+html.dark {
+  --folio-bg: #111312;
+  --folio-surface: #181b1a;
+  --folio-raised: #222625;
+  --folio-text: #edf0ef;
+  --folio-secondary: #b7bfbc;
+  --folio-muted: #949f9b;
+  --folio-accent: #45eab5;
+  --folio-accent-hover: #6ef2c7;
+  --folio-accent-soft: rgb(69 234 181 / 0.12);
+  --folio-accent-border: rgb(69 234 181 / 0.42);
+  --folio-onaccent: #091a14;
+  --folio-line: #2f3533;
+  --folio-stage-a: #222625;
+  --folio-stage-b: #243630;
+}
+/* Shared portfolio identity. Opt in through Layout for the homepage and Writing. */
+html[data-portfolio-page] {
   /* Metadata 12–14, supporting UI 14–16, prose 16–18; display is fluid. */
   --folio-text-meta: clamp(0.75rem, 0.7rem + 0.15vw, 0.875rem);
   --folio-text-support: clamp(0.875rem, 0.825rem + 0.15vw, 1rem);
@@ -39,21 +62,12 @@ html[data-portfolio-page] {
   --folio-space-section: clamp(3.5rem, 5vw, 5rem);
   --folio-width: 80rem;
   --folio-gutter: clamp(1.25rem, 4vw, 4rem);
-}
-html.dark[data-portfolio-page] {
-  --folio-bg: #111210;
-  --folio-surface: #191a17;
-  --folio-raised: #252620;
-  --folio-text: #eeeee5;
-  --folio-secondary: #bfc1b5;
-  --folio-muted: #a2a597;
-  --folio-accent: #f68abc;
-  --folio-onaccent: #170b13;
-  --folio-line: #32352b;
+  scrollbar-color: var(--folio-line) var(--folio-bg);
 }
 html[data-portfolio-page] body {
   background: var(--folio-bg);
   color: var(--folio-text);
+  caret-color: var(--folio-accent);
   font-size: var(--folio-text-body);
   line-height: var(--folio-leading-body);
 }
@@ -384,6 +398,37 @@ html[data-portfolio-page] #contact > div a {
 }
 html[data-portfolio-page] #contact > div a:hover {
   border-color: var(--folio-accent);
+}
+html[data-portfolio-page] .mailto-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--folio-space-2);
+  margin-top: var(--folio-space-3);
+  padding: var(--folio-space-2) var(--folio-space-3);
+  border: 1px solid var(--folio-accent-border);
+  background: var(--folio-accent-soft);
+  color: var(--folio-text);
+  font-size: var(--folio-text-meta);
+  line-height: 1.5;
+  max-width: fit-content;
+}
+html[data-portfolio-page] .mailto-feedback[hidden] {
+  display: none;
+}
+html[data-portfolio-page] .mailto-feedback code {
+  font-family: var(--folio-mono);
+  color: var(--folio-text);
+  user-select: all;
+}
+html[data-portfolio-page] .mailto-feedback a {
+  color: var(--folio-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+html[data-portfolio-page] .mailto-feedback a:hover {
+  color: var(--folio-text);
 }
 html[data-portfolio-page] body > footer {
   max-width: var(--folio-width);

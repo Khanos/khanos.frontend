@@ -115,19 +115,19 @@ export const UrlMain = () => {
 
   return (
     <div className="flex flex-col justify-center items-center mb-6">
-      <div className="mb-4 text-xl font-medium text-gray-900 dark:text-white text-center">
-        <h1><span className="text-[#F800AE]">URL</span> Shortener</h1>
-        <p className="text-sm">{t('url').description}</p>
-        <p className="text-sm">{t('url').privacy}</p>
+      <div className="mb-4 text-xl font-medium text-[var(--folio-text)] text-center">
+        <h1><span className="text-[var(--folio-accent)]">URL</span> Shortener</h1>
+        <p className="text-sm text-[var(--folio-secondary)]">{t('url').description}</p>
+        <p className="text-sm text-[var(--folio-muted)]">{t('url').privacy}</p>
       </div>
       <div className="relative mb-10">
-        <input className="w-[80vw] max-w-4xl min-h-14 pr-[110px] bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 mb-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 disabled:opacity-50" type="text" id="search" value={url} placeholder={t('url').placeholder} onChange={event => setUrl(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') addUrl(); }} disabled={blocked} />
-        <button onClick={addUrl} disabled={blocked} type="button" className="absolute end-2 bottom-4 max-w-60 text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l focus:ring-4 focus:outline-none focus:ring-purple-200 dark:focus:ring-purple-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-50" aria-label={t('url').button}>{t('url').button}</button>
+        <input className="w-[80vw] max-w-4xl min-h-14 pr-[110px] bg-[var(--folio-surface)] border border-[var(--folio-line)] text-[var(--folio-text)] placeholder-[var(--folio-muted)] text-sm rounded-lg focus:ring-2 focus:ring-[var(--folio-accent)] focus:border-[var(--folio-accent)] focus:outline-none block p-2.5 mb-2 disabled:opacity-50" type="text" id="search" value={url} placeholder={t('url').placeholder} onChange={event => setUrl(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') addUrl(); }} disabled={blocked} />
+        <button onClick={addUrl} disabled={blocked} type="button" className="absolute end-2 bottom-4 max-w-60 text-[var(--folio-onaccent)] bg-[var(--folio-accent)] hover:bg-[var(--folio-accent-hover)] focus:ring-4 focus:outline-none focus:ring-[var(--folio-accent-border)] font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-50 transition-colors" aria-label={t('url').button}>{t('url').button}</button>
       </div>
       {warning && <p role="alert" className="text-red-500 text-sm mb-4">{warning}</p>}
       {loading && <p role="status">{t('url').loading}</p>}
       <UrlList urlList={urlList} onDelete={removeUrl} disabled={blocked} />
-      {next && <button type="button" disabled={blocked} onClick={() => fetchPage(next)} className="mt-4 text-white bg-gray-600 rounded-lg px-4 py-2">{t('url').loadMore}</button>}
+      {next && <button type="button" disabled={blocked} onClick={() => fetchPage(next)} className="mt-4 text-[var(--folio-text)] bg-[var(--folio-surface)] hover:bg-[var(--folio-raised)] border border-[var(--folio-line)] hover:border-[var(--folio-accent)] rounded-lg px-4 py-2 transition-colors">{t('url').loadMore}</button>}
       {!loading && (warning || (!next && urlList.length === 0)) && <button type="button" disabled={blocked} onClick={() => fetchPage()}>{t('url').retry}</button>}
     </div>
   );

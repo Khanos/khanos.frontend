@@ -19,7 +19,7 @@
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 0.7rem;
-  color: #a00667;
+  color: var(--folio-accent);
 }
 .admin-heading,
 .admin-toolbar,
@@ -59,8 +59,8 @@
 .blog-admin textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid #b7b7b7;
-  background: rgb(255 255 255 / 0.7);
+  border: 1px solid var(--folio-line);
+  background: var(--folio-surface);
   color: inherit;
   border-radius: 0.6rem;
   padding: 0.65rem 0.8rem;
@@ -70,7 +70,7 @@
   resize: vertical;
 }
 .blog-admin input[type="checkbox"] {
-  accent-color: #cf087f;
+  accent-color: var(--folio-accent);
   width: 1.1rem;
   height: 1.1rem;
 }
@@ -79,7 +79,7 @@
   align-items: center;
 }
 .blog-admin :focus-visible {
-  outline: 2px solid #cf087f;
+  outline: 2px solid var(--folio-accent);
   outline-offset: 3px;
 }
 .blog-admin [aria-invalid="true"] {
@@ -91,22 +91,23 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.6rem 1rem;
-  border: 1px solid #a3a3a3;
+  border: 1px solid var(--folio-line);
   border-radius: 0.6rem;
   font-size: 0.85rem;
   font-weight: 600;
   min-height: 44px;
 }
 .admin-button:hover {
-  background: rgb(127 127 127 / 0.1);
+  background: var(--folio-raised);
 }
 .admin-button.primary {
-  background: #b90870;
-  border-color: #b90870;
-  color: white;
+  background: var(--folio-accent);
+  border-color: var(--folio-accent);
+  color: var(--folio-onaccent);
 }
 .admin-button.primary:hover {
-  background: #a00667;
+  background: var(--folio-accent-hover);
+  border-color: var(--folio-accent-hover);
 }
 .admin-button.danger,
 .admin-field-error {
@@ -117,7 +118,7 @@
   cursor: wait;
 }
 .admin-muted {
-  color: #57534e;
+  color: var(--folio-muted);
   font-size: 0.8rem;
   font-weight: 400;
 }
@@ -125,14 +126,14 @@
   overflow-wrap: anywhere;
 }
 .admin-badge {
-  background: rgb(207 8 127 / 0.1);
+  background: var(--folio-accent-soft);
   border-radius: 99px;
   padding: 0.3rem 0.75rem;
   font-size: 0.75rem;
 }
 .admin-notice {
-  background: rgb(207 8 127 / 0.06);
-  border: 1px solid rgb(207 8 127 / 0.35);
+  background: var(--folio-accent-soft);
+  border: 1px solid var(--folio-accent-border);
   border-radius: 0.75rem;
   padding: 1rem;
   margin: 1rem 0;
@@ -147,10 +148,10 @@
   margin: 1rem 0;
 }
 .admin-card {
-  border: 1px solid #d6d3d1;
+  border: 1px solid var(--folio-line);
   border-radius: 1rem;
   padding: 1.25rem;
-  background: rgb(255 255 255 / 0.5);
+  background: var(--folio-surface);
 }
 .admin-card .admin-heading {
   margin-bottom: 0.25rem;
@@ -166,7 +167,7 @@
   font-size: 0.8rem;
 }
 .admin-metadata dt {
-  color: #57534e;
+  color: var(--folio-muted);
   margin-bottom: 0.25rem;
 }
 .admin-metadata dd {
@@ -205,10 +206,10 @@
   tab-size: 2;
 }
 .admin-preview {
-  border: 1px solid #d6d3d1;
+  border: 1px solid var(--folio-line);
   border-radius: 0.75rem;
   padding: 1rem;
-  background: rgb(255 255 255 / 0.5);
+  background: var(--folio-surface);
   overflow-wrap: anywhere;
 }
 .admin-preview .blog-content {
@@ -248,11 +249,11 @@
   width: min(32rem, calc(100% - 2rem));
   max-height: calc(100% - 2rem);
   overflow-y: auto;
-  border: 1px solid #d6d3d1;
+  border: 1px solid var(--folio-line);
   border-radius: 1rem;
   padding: 1.25rem;
-  background: #fff;
-  color: #292524;
+  background: var(--folio-bg);
+  color: var(--folio-text);
 }
 .admin-image-dialog::backdrop {
   background: rgb(0 0 0 / 0.55);
@@ -268,7 +269,7 @@
   margin-top: 1rem;
 }
 .admin-image-drop {
-  border: 1px dashed #a3a3a3;
+  border: 1px dashed var(--folio-line);
   border-radius: 0.75rem;
   padding: 1.25rem;
   text-align: center;
@@ -298,30 +299,7 @@
 }
 .admin-upload-progress progress {
   width: 100%;
-  accent-color: #cf087f;
-}
-html.dark .admin-image-dialog {
-  background: #191919;
-  color: #f5f5f4;
-  border-color: #454545;
-}
-html.dark .admin-muted,
-html.dark .admin-metadata dt {
-  color: #b5b5b5;
-}
-html.dark .admin-eyebrow {
-  color: #ff70ca;
-}
-html.dark .blog-admin input:not([type="checkbox"]),
-html.dark .blog-admin select,
-html.dark .blog-admin textarea {
-  background: #202020;
-  border-color: #555;
-}
-html.dark .admin-card,
-html.dark .admin-preview {
-  background: rgb(25 25 25 / 0.7);
-  border-color: #454545;
+  accent-color: var(--folio-accent);
 }
 html.dark .admin-button.danger,
 html.dark .admin-field-error {

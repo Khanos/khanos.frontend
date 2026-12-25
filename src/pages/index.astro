@@ -102,12 +102,30 @@ try {
         <h2 class="section-title"><MailIcon class="size-7 shrink-0" aria-hidden="true" />{sections.contact.title}</h2>
         <AboutMe lang={lang} />
         <div class="mt-6 flex flex-wrap gap-3">
-          <SocialPill href={`mailto:${content.footer.mail}`}><MailIcon class="size-4" aria-hidden="true" />{content.hero.contact}</SocialPill>
+          <SocialPill
+            href={`mailto:${content.footer.mail}`}
+            data-mailto-fallback
+            data-feedback-target="contact-mailto-feedback"
+            data-email={content.footer.mail}
+            data-copied-label={content.hero.resumeCopied}
+            data-fallback-label={content.hero.resumeFallback}
+          ><MailIcon class="size-4" aria-hidden="true" />{content.hero.contact}</SocialPill>
           <SocialPill href="https://linkedin.com/in/khanos">LinkedIn</SocialPill>
           <SocialPill href="https://github.com/Khanos">GitHub</SocialPill>
           <SocialPill href="https://www.hackerrank.com/profile/KhanosVe">HackerRank</SocialPill>
           <SocialPill href="https://www.instagram.com/epilef.js/">Instagram</SocialPill>
         </div>
+        <p id="contact-mailto-feedback" class="mailto-feedback" role="status" aria-live="polite" hidden>
+          <span data-mailto-status>{content.hero.resumeFallback}</span>
+          <code>{content.footer.mail}</code>
+          <span aria-hidden="true">·</span>
+          <a
+            data-mailto-gmail
+            href={`https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(content.footer.mail)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >{content.hero.resumeOpenGmail} <span aria-hidden="true">↗</span></a>
+        </p>
       </SectionContainer>
     </div>
   </main>

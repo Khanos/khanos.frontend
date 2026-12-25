@@ -14,7 +14,7 @@ test("homepage separates writing from experiments and preserves article links", 
 }) => {
   await page.goto("/?lang=en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Senior Full-Stack Engineer",
+    "Senior Software Engineer",
   );
   expect(
     await page
@@ -308,13 +308,13 @@ for (const lang of ['en', 'es']) {
       await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
       const response = await page.goto(`/?lang=${lang}&utm_source=test`);
       expect(response?.status()).toBe(200);
-      const title = lang === 'en' ? 'Epilef Rodriguez | Senior Full-Stack Engineer' : 'Epilef Rodriguez | Ingeniero Full-Stack Senior';
+      const title = lang === 'en' ? 'Epilef Rodriguez | Senior Software Engineer' : 'Epilef Rodriguez | Ingeniero de Software Senior';
       const canonical = lang === 'en' ? 'https://www.epilef.app/' : 'https://www.epilef.app/?lang=es';
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('title')).toHaveCount(1);
       await expect(page).toHaveTitle(title);
       await expect(page.locator('h1')).toHaveCount(1);
-      await expect(page.locator('h1')).toHaveText(lang === 'en' ? 'Senior Full-Stack Engineer' : 'Ingeniero Full-Stack Senior');
+      await expect(page.locator('h1')).toHaveText(lang === 'en' ? 'Senior Software Engineer' : 'Ingeniero de Software Senior');
       await expect(page.locator('meta[name="description"]')).toHaveCount(1);
       const description = await page.locator('meta[name="description"]').getAttribute('content');
       expect(description).toContain('React, TypeScript, Node.js');
@@ -361,7 +361,7 @@ test('homepage remains available when the optional article feed fails', async ({
     const response = await page.goto('/?lang=en');
     expect(response?.status()).toBe(200);
     expect(response?.headers()['cache-control']).toBe('no-store');
-    await expect(page.locator('h1')).toHaveText('Senior Full-Stack Engineer');
+    await expect(page.locator('h1')).toHaveText('Senior Software Engineer');
     await expect(page.locator('#projects article')).toHaveCount(4);
     await expect(page.locator('#writing')).toContainText('Articles are temporarily unavailable.');
     await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();

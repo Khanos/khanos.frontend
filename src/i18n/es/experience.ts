@@ -3,7 +3,7 @@ import type { ProfessionalExperience } from '../../types';
 const exp: ProfessionalExperience[] = [
   {
     date: "Octubre de 2024 – Actualidad",
-    title: "Ingeniero de Software Full-Stack",
+    title: "Ingeniero de Software",
     company: "Kenect",
     group: "recent",
     description: "Desarrollo funcionalidades para la plataforma de comunicación con clientes de Kenect, incluidas campañas por SMS, correo y voz. Construyo interfaces con React y TypeScript, integraciones de APIs REST y servicios Node.js. Contribuyo a la arquitectura frontend, rendimiento, pruebas automatizadas, revisiones de código y flujos mantenibles de producción con equipos distribuidos de producto, diseño e ingeniería.",
@@ -32,7 +32,7 @@ const exp: ProfessionalExperience[] = [
   },
   {
     date: "2022",
-    title: "Ingeniero Full Stack",
+    title: "Ingeniero de Software",
     company: "CENORA LLC.",
     group: "recent",
     description: "Desarrollé soluciones de extracción web para obtener y estructurar contenidos destinados a flujos de publicación automatizados. Contribuí a la plataforma de gestión de contenidos Microsites en las capas de frontend, backend y base de datos, incluidas funciones de organización y seguimiento de contenidos.",
@@ -50,7 +50,7 @@ const exp: ProfessionalExperience[] = [
   },
   {
     date: "2020 - 2021",
-    title: "Desarrollador Full Stack",
+    title: "Desarrollador de Software",
     company: "Calvary Robotics LLC.",
     group: "earlier",
     description: "Desarrollé aplicaciones internas para automatizar procesos operativos. Construí e integré funcionalidad backend con ASP.NET, interfaces JavaScript y bases de datos Microsoft SQL Server para respaldar una automatización fiable de los procesos de negocio.",
@@ -60,7 +60,7 @@ const exp: ProfessionalExperience[] = [
   },
   {
     date: "2017 - 2021",
-    title: "Ingeniero Full Stack",
+    title: "Ingeniero de Software",
     company: "Look At Me Ventures LLC.",
     group: "earlier",
     description: "Construí servicios backend y herramientas de análisis para operaciones de marketing digital. Desarrollé Data-Collector con Node.js, Express y desarrollo guiado por pruebas para agregar datos publicitarios mediante APIs de terceros, y contribuí a los paneles I-BOARDS para consultar el rendimiento de campañas y métricas clave.",
@@ -69,7 +69,7 @@ const exp: ProfessionalExperience[] = [
   },
   {
     date: "2016",
-    title: "Ingeniero Full Stack",
+    title: "Ingeniero de Software",
     company: "MediaTrax LLC.",
     group: "earlier",
     description: "Desarrollé integraciones para análisis de marketing digital y acceso seguro a datos de campañas. Implementé autenticación OAuth para Google Ads e integré la gestión de identidades basada en LDAP mediante Okta.",

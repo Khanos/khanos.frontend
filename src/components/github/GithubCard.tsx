@@ -10,7 +10,7 @@ const GithubCard: React.FC<GithubCardProps> = (props) => {
     : `https://gravatar.com/avatar/${encodeURIComponent(name || html_url)}?s=200&d=robohash&r=x`;
   return (
     <div
-      className="flex flex-row max-sm:flex-col items-start rounded-lg bg-white shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)] dark:bg-neutral-700">
+      className="flex flex-row max-sm:flex-col items-start rounded-lg bg-[var(--folio-surface)] border border-[var(--folio-line)] shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_10px_20px_-2px_rgba(0,0,0,0.04)]">
       <img
         className="h-auto w-40 max-sm:w-30 max-xs:w-20 rounded-t-lg object-cover md:h-auto md:!rounded-none md:!rounded-l-lg"
         src={avatarUrl}
@@ -18,24 +18,24 @@ const GithubCard: React.FC<GithubCardProps> = (props) => {
       />
       <div className="w-full flex flex-col justify-start p-4">
         <h3
-          className="text-xl font-medium text-neutral-800 dark:text-neutral-50">
+          className="text-xl font-medium text-[var(--folio-text)]">
           Author: {name}
         </h3>
         <div
-          className="mb-4 break-words text-sm text-ellipsis text-wrap font-medium text-neutral-700 dark:text-neutral-200">
-            Repository: <a target="_blank" rel="noreferrer" className="text-blue-500 dark:text-blue-400 hover:underline" href={repository.html_url}>
+          className="mb-4 break-words text-sm text-ellipsis text-wrap font-medium text-[var(--folio-secondary)]">
+            Repository: <a target="_blank" rel="noreferrer" className="text-[var(--folio-accent)] hover:underline" href={repository.html_url}>
             {repository.name}</a>, {repository.description || 'No description'}
         </div>
         <p 
-          className="mb-4 break-words text-base text-neutral-600 dark:text-neutral-200"
+          className="mb-4 break-words text-base text-[var(--folio-secondary)]"
         >
-          {messageParts.map((part, index) => <span key={index} className={part.match ? 'text-[#F800AE] text-lg font-bold' : undefined}>{part.text}</span>)}
+          {messageParts.map((part, index) => <span key={index} className={part.match ? 'text-[var(--folio-accent)] text-lg font-bold' : undefined}>{part.text}</span>)}
         </p>
-        <p className="text-xs text-right text-neutral-500 dark:text-neutral-300">
+        <p className="text-xs text-right text-[var(--folio-muted)]">
           <a href={html_url}
             target="_blank"
             rel="noreferrer"
-            className="text-blue-500 dark:text-blue-400 hover:underline">
+            className="text-[var(--folio-accent)] hover:underline">
             {new Date(date).toLocaleDateString()}
           </a>
         </p>

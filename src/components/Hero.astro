@@ -7,6 +7,14 @@ import portrait from '../assets/img/hero.png';
 interface Props { lang: 'en' | 'es' }
 const { lang } = Astro.props;
 const { hero, footer } = ui[lang];
+const titleLines = hero.title.split(' ').reduce<string[]>((lines, word) => {
+  if (word.toLowerCase() === 'de' && lines.length > 0) {
+    lines[lines.length - 1] += ` ${word}`;
+  } else {
+    lines.push(word);
+  }
+  return lines;
+}, []);
 ---
 <div class="editorial-hero">
   <div class="hero-topline">
@@ -15,22 +23,49 @@ const { hero, footer } = ui[lang];
   </div>
   <div class="hero-composition">
     <div class="hero-copy">
-      <h1 aria-label={hero.title}>{hero.title.split(' ').map((word) => <><span class:list={{ 'stack-word': word === 'Full-Stack' }}>{word}</span>{' '}</>)}</h1>
+      <h1 aria-label={hero.title}>{titleLines.map((line) => <><span class:list={{ 'stack-word': line === 'Software' }}>{line}</span>{' '}</>)}</h1>
       <p class="hero-technology">{hero.technology}</p>
       <p class="hero-location">{hero.location}</p>
       <p class="hero-intro">{hero.bio}</p>
       <div class="hero-actions">
-        <a class="primary-action" href={`mailto:${footer.mail}`}>{hero.contact}<span aria-hidden="true">↗</span></a>
+        <a
+          class="primary-action"
+          href={`mailto:${footer.mail}`}
+          data-mailto-fallback
+          data-feedback-target="hero-mailto-feedback"
+          data-email={footer.mail}
+          data-copied-label={hero.resumeCopied}
+          data-fallback-label={hero.resumeFallback}
+        >{hero.contact}<span aria-hidden="true">↗</span></a>
         <a class="work-action" href="#projects">{hero.work}<span aria-hidden="true">↓</span></a>
       </div>
       <nav class="hero-profiles" aria-label={hero.socialLabel}>
         <a href="https://github.com/Khanos" target="_blank" rel="noopener noreferrer"><GithubIcon aria-hidden="true" />GitHub <span aria-hidden="true">↗</span></a>
         <a href="https://linkedin.com/in/khanos" target="_blank" rel="noopener noreferrer"><LinkedInIcon aria-hidden="true" />LinkedIn <span aria-hidden="true">↗</span></a>
-        <a href={`mailto:${footer.mail}?subject=${encodeURIComponent(hero.resumeSubject)}`}>{hero.resume}<span aria-hidden="true">↗</span></a>
+        <a
+          href={`mailto:${footer.mail}?subject=${encodeURIComponent(hero.resumeSubject)}`}
+          data-mailto-fallback
+          data-feedback-target="hero-mailto-feedback"
+          data-email={footer.mail}
+          data-subject={hero.resumeSubject}
+          data-copied-label={hero.resumeCopied}
+          data-fallback-label={hero.resumeFallback}
+        >{hero.resume}<span aria-hidden="true">↗</span></a>
       </nav>
+      <p id="hero-mailto-feedback" class="mailto-feedback" role="status" aria-live="polite" hidden>
+        <span data-mailto-status>{hero.resumeFallback}</span>
+        <code>{footer.mail}</code>
+        <span aria-hidden="true">·</span>
+        <a
+          data-mailto-gmail
+          href={`https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(footer.mail)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >{hero.resumeOpenGmail} <span aria-hidden="true">↗</span></a>
+      </p>
     </div>
     <figure class="hero-portrait">
-      <div class="portrait-registration" aria-hidden="true"><span>EP / 01</span><span>FULL-STACK</span></div>
+      <div class="portrait-registration" aria-hidden="true"><span>EP / 01</span><span>SOFTWARE</span></div>
       <div class="portrait-image">
         <Image src={portrait} alt={hero.profileAlt} widths={[400, 640, 800]} sizes="(max-width: 699px) 85vw, (max-width: 999px) 35vw, 480px" width={640} height={650} format="webp" loading="eager" fetchpriority="high" />
       </div>
@@ -69,7 +104,7 @@ const { hero, footer } = ui[lang];
   .hero-portrait { position: relative; min-width: 0; padding: var(--folio-space-4); border: 1px solid var(--folio-line); background: var(--folio-surface); transform: rotate(2deg); margin: var(--folio-space-4) var(--folio-space-3) 0 0; }
   .portrait-registration, figcaption { justify-content: space-between; font: var(--folio-text-meta)/1.5 var(--folio-mono); color: var(--folio-muted); gap: var(--folio-space-2); }
   .portrait-registration { padding-bottom: var(--folio-space-3); }
-  .portrait-image { overflow: hidden; aspect-ratio: .85; background: #444; }
+  .portrait-image { overflow: hidden; aspect-ratio: .85; background: var(--folio-raised); }
   .portrait-image :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 49% 50%; filter: grayscale(1) contrast(1.08); transition: filter 500ms, transform 700ms cubic-bezier(.2,.7,.2,1); }
   .hero-portrait:hover :global(img) { filter: grayscale(.25); transform: scale(1.025); }
   figcaption { padding-top: var(--folio-space-3); }
@@ -99,3 +134,37 @@ const { hero, footer } = ui[lang];
   }
   @media (prefers-reduced-motion: reduce) { *, .portrait-image :global(img) { animation: none !important; transition: none !important; } .hero-portrait:hover :global(img), .hero-actions a:hover span { transform: none; } }
 </style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-mailto-fallback]'));
+    if (!links.length) return;
+    const controller = new AbortController();
+    for (const link of links) {
+      link.addEventListener('click', () => {
+        const targetId = link.dataset.feedbackTarget;
+        const feedback = targetId ? document.getElementById(targetId) : null;
+        const status = feedback?.querySelector<HTMLElement>('[data-mailto-status]');
+        const gmail = feedback?.querySelector<HTMLAnchorElement>('[data-mailto-gmail]');
+        if (!feedback || !status) return;
+        const email = link.dataset.email ?? '';
+        const subject = link.dataset.subject ?? '';
+        const copied = link.dataset.copiedLabel ?? '';
+        const fallback = link.dataset.fallbackLabel ?? '';
+        if (gmail && email) {
+          const params = new URLSearchParams({ view: 'cm', to: email });
+          if (subject) params.set('su', subject);
+          gmail.href = `https://mail.google.com/mail/?${params.toString()}`;
+        }
+        feedback.hidden = false;
+        status.textContent = fallback;
+        if (navigator.clipboard?.writeText && email) {
+          navigator.clipboard.writeText(email).then(
+            () => { status.textContent = copied; },
+            () => { status.textContent = fallback; },
+          );
+        }
+      }, { signal: controller.signal });
+    }
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+  });
+</script>

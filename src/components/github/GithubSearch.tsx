@@ -38,14 +38,14 @@ const  GithubSearch: React.FC<GithubSearchProps>  = (props) => {
   return (
     <div className="flex flex-col justify-center items-center mb-6"> 
       <img className="w-40 h-40 mb-3 rounded-full shadow-lg" src="/img/github.png" alt="Bonnie image"/>
-      <div className="mb-4 text-xl font-medium text-gray-900 dark:text-white text-center">
-        <h2><span className="text-[#F800AE]">G</span>itHub API</h2>
-        <h2><span className="text-[#F800AE]">D</span>emo</h2>
+      <div className="mb-4 text-xl font-medium text-[var(--folio-text)] text-center">
+        <h2><span className="text-[var(--folio-accent)]">G</span>itHub API</h2>
+        <h2><span className="text-[var(--folio-accent)]">D</span>emo</h2>
       </div>
       {warning && <p role="alert" className="text-red-500 mb-4">{warning}</p>}
       {empty && <p role="status">{t('github').noResults}</p>}
-      <input 
-        className="w-60 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 mb-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" 
+      <input
+        className="w-60 bg-[var(--folio-surface)] border border-[var(--folio-line)] text-[var(--folio-text)] placeholder-[var(--folio-muted)] text-sm rounded-lg focus:ring-2 focus:ring-[var(--folio-accent)] focus:border-[var(--folio-accent)] focus:outline-none block p-2.5 mb-2"
         type="text" 
         id="search" 
         aria-describedby="helper-text-explanation" 
@@ -56,11 +56,11 @@ const  GithubSearch: React.FC<GithubSearchProps>  = (props) => {
             setSearchQuery(search)
           }}
       />
-      <div className="text-xs text-center mb-6 text-gray-500 dark:text-gray-400">
+      <div className="text-xs text-center mb-6 text-[var(--folio-muted)]">
         <p>{t('github').descriptionpt1}</p>
         <p>{t('github').descriptionpt2}</p>
       </div>
-      <button onClick={() => setSearchQuery(search)} aria-label={t('github').placeholder} type="button" className="max-w-60 text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l focus:ring-4 focus:outline-none focus:ring-purple-200 dark:focus:ring-purple-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center mb-2">{t('github').button}</button>
+      <button onClick={() => setSearchQuery(search)} aria-label={t('github').placeholder} type="button" className="max-w-60 text-[var(--folio-onaccent)] bg-[var(--folio-accent)] hover:bg-[var(--folio-accent-hover)] focus:ring-4 focus:outline-none focus:ring-[var(--folio-accent-border)] font-medium rounded-lg text-sm px-5 py-2.5 text-center mb-2 transition-colors">{t('github').button}</button>
     </div>
   )
 }

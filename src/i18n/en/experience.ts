@@ -3,7 +3,7 @@ import type { ProfessionalExperience } from '../../types';
 const exp: ProfessionalExperience[] = [
   {
     date: "October 2024 – Present",
-    title: "Full-Stack Software Engineer",
+    title: "Software Engineer",
     company: "Kenect",
     group: "recent",
     description: "Build and maintain features for Kenect’s customer communication platform, including SMS, email, and voice campaigns. Develop React and TypeScript interfaces, REST API integrations, and Node.js backend services. Contribute to frontend architecture, performance, automated testing, code reviews, and maintainable production workflows, collaborating with distributed product, design, and engineering teams.",
@@ -32,7 +32,7 @@ const exp: ProfessionalExperience[] = [
   },
   {
     date: "2022",
-    title: "Full Stack Engineer",
+    title: "Software Engineer",
     company: "CENORA LLC.",
     group: "recent",
     description: "Developed web scraping solutions to extract and structure content for automated publishing workflows. Contributed to the Microsites content-management platform across frontend, backend, and database layers, including functionality for content organization and tracking.",
@@ -50,7 +50,7 @@ const exp: ProfessionalExperience[] = [
   },
   {
     date: "2020 - 2021",
-    title: "Full Stack Developer",
+    title: "Software Developer",
     company: "Calvary Robotics LLC.",
     group: "earlier",
     description: "Developed internal business applications to automate operational workflows. Built and integrated ASP.NET backend functionality, JavaScript interfaces, and Microsoft SQL Server databases to support reliable business-process automation.",
@@ -60,7 +60,7 @@ const exp: ProfessionalExperience[] = [
   },
   {
     date: "2017 - 2021",
-    title: "Full Stack Engineer",
+    title: "Software Engineer",
     company: "Look At Me Ventures LLC.",
     group: "earlier",
     description: "Built backend services and analytics tools for digital marketing operations. Developed Data-Collector using Node.js, Express, and test-driven development to aggregate advertising-platform data through third-party APIs, and contributed to I-BOARDS dashboards for tracking campaign performance and key business metrics.",
@@ -69,7 +69,7 @@ const exp: ProfessionalExperience[] = [
   },
   {
     date: "2016",
-    title: "Full Stack Engineer",
+    title: "Software Engineer",
     company: "MediaTrax LLC.",
     group: "earlier",
     description: "Developed integrations supporting digital marketing analytics and secure access to campaign data. Implemented Google Ads OAuth authentication and integrated LDAP-based identity management through Okta.",

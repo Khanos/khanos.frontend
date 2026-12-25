@@ -32,10 +32,9 @@ const [featured, ...secondary] = posts;
 <style>
   .writing-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
   .writing-header p { max-width: 38rem; line-height: 1.6; }
-  .all-posts { flex-shrink: 0; color: #a60075; font-size: .875rem; font-weight: 600; padding-top: .5rem; }
-  :global(.dark) .all-posts { color: #ff70d4; }
+  .all-posts { flex-shrink: 0; color: var(--folio-accent); font-size: .875rem; font-weight: 600; padding-top: .5rem; }
   .all-posts:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .all-posts:focus-visible { outline: 2px solid #F800AE; outline-offset: 5px; border-radius: 2px; }
+  .all-posts:focus-visible { outline: 2px solid var(--folio-accent); outline-offset: 5px; border-radius: 2px; }
   .writing-grid, .secondary-posts { display: grid; gap: 1rem; min-width: 0; }
   @media (min-width: 1024px) { .writing-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; } .secondary-posts { grid-template-rows: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 639px) { .writing-header { flex-direction: column; gap: .5rem; } }

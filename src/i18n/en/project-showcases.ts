@@ -10,7 +10,7 @@ export const urlShowcase: ProjectShowcase = {
   description:
     "Create, copy, list, and delete short links from an owner-only interface. An Astro route resolves each numeric code through the backend API and redirects visitors to its stored destination.",
   purpose:
-    "A practical full-stack tool for turning long URLs into shareable links, with a clear boundary between private management and public resolution.",
+    "A practical web tool for turning long URLs into shareable links, with a clear boundary between private management and public resolution.",
   images: [
     {
       src: UrlImage,
