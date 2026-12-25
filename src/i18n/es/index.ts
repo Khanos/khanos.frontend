@@ -39,7 +39,7 @@ const es =  {
       label: 'writing',
     },
     lab: {
-      title: 'Lab',
+      title: 'OSS',
       label: 'lab',
     },
     exp: {
@@ -69,11 +69,11 @@ const es =  {
       empty: 'Pronto habrá nuevos artículos.',
     },
     lab: {
-      title: 'Developer Lab / Código abierto',
-      label: 'Experimentos, prototipos y aventuras de ingeniería que vale la pena compartir.',
+      title: 'Código abierto y herramientas',
+      label: 'CLIs open source, apps de escritorio y herramientas web creadas para resolver flujos reales.',
       liveSite: 'Ver sitio',
       opensInNewTab: 'se abre en una pestaña nueva',
-      carouselLabel: 'Proyectos del Lab',
+      carouselLabel: 'Herramientas y proyectos open source',
       carouselRole: 'carrusel',
       previous: 'Proyectos anteriores',
       next: 'Proyectos siguientes',
@@ -107,6 +107,13 @@ const es =  {
         imgAlt: 'SVG a Componente con entrada de SVG y código de componente generado',
         description: 'Convierte SVGs en componentes React, Vue, Angular o Svelte en pocos pasos.',
         linkLabel: 'Convertir un SVG',
+      },
+      kstack: {
+        title: 'kstack',
+        imgAlt: 'Diagrama de kstack enrutando tareas por niveles de complejidad y puertas de verificación CLI deterministas',
+        status: 'Flujo para agentes IA',
+        description: 'Flujos deterministas para agentes de código con 18 motores CLI en Node.js sin dependencias, 25 playbooks y un 92,8% menos de tokens.',
+        linkLabel: 'Ver repositorio',
       },
       driveMount: {
         title: 'DriveMount',

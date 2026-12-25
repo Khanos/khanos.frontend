@@ -14,6 +14,13 @@ const lab = ui[lang].sections.lab;
 const experiments: LabProject[] = [
   {
     liveHref: undefined,
+    ...lab.kstack,
+    image: '/lab/kstack.svg',
+    link: 'https://github.com/Khanos/kstack',
+    tags: ['Node.js', 'CLI', 'AI Agents', 'Zero-dep'],
+  },
+  {
+    liveHref: undefined,
     ...lab.driveMount,
     image: LabDriveMountImage,
     link: 'https://github.com/Khanos/drivemount',
@@ -120,7 +127,7 @@ const experiments: LabProject[] = [
       const updateRange = () => {
         const { step, lastStart } = geometry();
         index = Math.min(lastStart, Math.round(track.scrollLeft / step));
-        const visible = Math.max(1, Math.floor((track.clientWidth + parseFloat(getComputedStyle(track).columnGap)) / step));
+        const visible = Math.max(1, Math.floor((track.clientWidth + parseFloat(getComputedStyle(track).columnGap) + 1) / step));
         range.textContent = (this.dataset.rangeTemplate ?? '')
           .replace('{first}', String(index + 1))
           .replace('{last}', String(Math.min(cards.length, index + visible)))
@@ -189,7 +196,7 @@ const experiments: LabProject[] = [
   lab-carousel { display: block; min-width: 0; }
 
   .lab-track {
-    --gap: 1rem;
+    --gap: 1.25rem;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: calc(100% - 1.75rem);

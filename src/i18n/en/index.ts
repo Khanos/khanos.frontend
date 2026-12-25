@@ -39,7 +39,7 @@ const en =  {
       label: 'writing',
     },
     lab: {
-      title: 'Lab',
+      title: 'Tools',
       label: 'lab',
     },
     exp: {
@@ -65,11 +65,11 @@ const en =  {
       empty: 'New articles are on the way.',
     },
     lab: {
-      title: 'Developer Lab / Open Source',
-      label: 'Experiments, prototypes, and engineering rabbit holes worth sharing.',
+      title: 'Open Source & Tools',
+      label: 'Open-source CLIs, desktop apps, and web tools built to solve real workflows.',
       liveSite: 'Live site',
       opensInNewTab: 'opens in a new tab',
-      carouselLabel: 'Lab projects',
+      carouselLabel: 'Open-source tools and projects',
       carouselRole: 'carousel',
       previous: 'Previous projects',
       next: 'Next projects',
@@ -103,6 +103,13 @@ const en =  {
         imgAlt: 'SVG to Component with markup input and generated component code',
         description: 'Turn SVGs into React, Vue, Angular, or Svelte components in a few steps.',
         linkLabel: 'Convert an SVG',
+      },
+      kstack: {
+        title: 'kstack',
+        imgAlt: 'Diagram of kstack routing prompts through complexity tiers and deterministic CLI verification gates',
+        status: 'AI agent workflow',
+        description: 'Deterministic-first workflows for AI coding agents with 18 zero-dependency Node.js CLI engines, 25 playbooks, and 92.8% fewer skill tokens.',
+        linkLabel: 'View repository',
       },
       driveMount: {
         title: 'DriveMount',
