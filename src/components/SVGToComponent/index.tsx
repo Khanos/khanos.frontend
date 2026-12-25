@@ -48,23 +48,23 @@ const SvgToComponentConverter = () => {
   return (
     <div className="min-h-screen p-0 md:p-10 flex flex-col items-center">
       <div className="text-center mb-8">
-        <h1 className="text-4xl font-extrabold text-gray-900 dark:text-gray-100 mb-2">
+        <h1 className="text-4xl font-extrabold text-[var(--folio-text)] mb-2">
           {t('svgToComponent').title}
         </h1>
-        <p className="text-lg text-gray-700 dark:text-gray-300">
+        <p className="text-lg text-[var(--folio-secondary)]">
           {t('svgToComponent').description}
         </p>
       </div>
-      <div className="w-full bg-white dark:bg-neutral-700 p-6 rounded-lg shadow-md">
+      <div className="w-full bg-[var(--folio-surface)] border border-[var(--folio-line)] p-6 rounded-lg shadow-md">
         <div className="container mb-4">
-          <label className="block text-gray-700 dark:text-gray-100 text-sm font-bold mb-2" htmlFor="svgText">
+          <label className="block text-[var(--folio-text)] text-sm font-bold mb-2" htmlFor="svgText">
             {t('svgToComponent').svgInputLabel}
           </label>
           <textarea
             value={svgText}
             onChange={(e) => setSvgText(e.target.value)}
             placeholder={t('svgToComponent').svgText.placeholder}
-            className="w-full p-2 border rounded text-gray-600 dark:text-gray-100 dark:bg-[#272822]"
+            className="w-full p-2 border border-[var(--folio-line)] rounded text-[var(--folio-text)] bg-[var(--folio-bg)] placeholder-[var(--folio-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--folio-accent)]"
             rows={6}
           />
         </div>
@@ -111,13 +111,13 @@ const SvgToComponentConverter = () => {
                 onChange={(e) => setSelectedFramework(e.target.value)}
                 className="mr-2"
               />
-              <FaCode className="text-purple-500 mr-1" />
+              <FaCode className="text-[var(--folio-accent)] mr-1" />
               {t('svgToComponent').framework.svelte}
             </label>
           </div>
           <button
             onClick={handleTransform}
-            className="w-full text-gray-100 bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l focus:ring-4 focus:outline-none focus:ring-purple-200 dark:focus:ring-purple-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
+            className="w-full text-[var(--folio-onaccent)] bg-[var(--folio-accent)] hover:bg-[var(--folio-accent-hover)] focus:ring-4 focus:outline-none focus:ring-[var(--folio-accent-border)] font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors"
           >
             {t('svgToComponent').button}
           </button>
@@ -132,7 +132,7 @@ const SvgToComponentConverter = () => {
           )}
          {result && result !== 'Invalid SVG' &&  <button
             onClick={handleCopy}
-            className="absolute top-4 right-4 text-gray-100 bg-gradient-to-r from-purple-500 to-pink-500 hover:bg-gradient-to-l focus:ring-2 focus:outline-none dark:focus:ring-purple-800 p-4 rounded-full group"
+            className="absolute top-4 right-4 text-[var(--folio-onaccent)] bg-[var(--folio-accent)] hover:bg-[var(--folio-accent-hover)] focus:ring-2 focus:outline-none focus:ring-[var(--folio-accent-border)] p-4 rounded-full group transition-colors"
           >
             <FaCopy />
             <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-max px-2 py-1 text-xs text-gray-100 bg-black rounded opacity-0 group-hover:opacity-100 transition-opacity dark:bg-gray-800 dark:text-gray-200">

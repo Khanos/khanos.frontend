@@ -69,7 +69,7 @@ const { hero, footer } = ui[lang];
   .hero-portrait { position: relative; min-width: 0; padding: var(--folio-space-4); border: 1px solid var(--folio-line); background: var(--folio-surface); transform: rotate(2deg); margin: var(--folio-space-4) var(--folio-space-3) 0 0; }
   .portrait-registration, figcaption { justify-content: space-between; font: var(--folio-text-meta)/1.5 var(--folio-mono); color: var(--folio-muted); gap: var(--folio-space-2); }
   .portrait-registration { padding-bottom: var(--folio-space-3); }
-  .portrait-image { overflow: hidden; aspect-ratio: .85; background: #444; }
+  .portrait-image { overflow: hidden; aspect-ratio: .85; background: var(--folio-raised); }
   .portrait-image :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 49% 50%; filter: grayscale(1) contrast(1.08); transition: filter 500ms, transform 700ms cubic-bezier(.2,.7,.2,1); }
   .hero-portrait:hover :global(img) { filter: grayscale(.25); transform: scale(1.025); }
   figcaption { padding-top: var(--folio-space-3); }

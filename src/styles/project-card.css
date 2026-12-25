@@ -2,9 +2,9 @@
   position: relative;
   min-width: 0;
   scroll-snap-align: start;
-  border: 1px solid rgb(120 120 130 / 0.2);
+  border: 1px solid var(--folio-line);
   border-radius: 1.15rem;
-  background: rgb(120 120 130 / 0.055);
+  background: var(--folio-surface);
   overflow: hidden;
   transition:
     border-color 180ms,
@@ -15,8 +15,8 @@
 .experiment:hover,
 .experiment:focus-within {
   transform: translateY(-2px);
-  border-color: rgb(248 0 174 / 0.42);
-  box-shadow: 0 16px 38px rgb(20 20 30 / 0.1);
+  border-color: var(--folio-accent-border);
+  box-shadow: 0 16px 38px rgb(12 18 16 / 0.14);
 }
 
 .experiment > .project-link,
@@ -27,7 +27,7 @@
 }
 
 .experiment a:focus-visible {
-  outline: 2px solid #f800ae;
+  outline: 2px solid var(--folio-accent);
   outline-offset: -4px;
   border-radius: 1rem;
 }
@@ -39,7 +39,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  color: #a60075;
+  color: var(--folio-accent);
   font-size: 0.875rem;
   font-weight: 650;
 }
@@ -52,15 +52,12 @@
   outline-offset: 4px;
   border-radius: 2px;
 }
-.dark .experiment .live-link {
-  color: #ff70d4;
-}
 
 .experiment .preview {
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-bottom: 1px solid rgb(120 120 130 / 0.14);
-  background: #0d1119;
+  border-bottom: 1px solid var(--folio-line);
+  background: var(--folio-raised);
 }
 
 .experiment .preview img {
@@ -104,11 +101,11 @@
 }
 
 .experiment .status {
-  color: #a60075;
+  color: var(--folio-accent);
 }
 
 .experiment .source {
-  color: #62626e;
+  color: var(--folio-muted);
 }
 
 .experiment .experiment-copy h3 {
@@ -120,7 +117,7 @@
 
 .experiment .experiment-copy p {
   margin-top: 0.6rem;
-  color: #62626e;
+  color: var(--folio-secondary);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -133,11 +130,11 @@
 }
 
 .experiment .tags li {
-  border: 1px solid rgb(120 120 130 / 0.18);
+  border: 1px solid var(--folio-line);
   border-radius: 999px;
   padding: 0.25rem 0.5rem;
-  color: #62626e;
-  background: rgb(120 120 130 / 0.055);
+  color: var(--folio-secondary);
+  background: var(--folio-raised);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -149,23 +146,9 @@
   gap: 0.3rem;
   padding-top: 1.2rem;
   margin-top: auto;
-  color: #a60075;
+  color: var(--folio-accent);
   font-size: 0.875rem;
   font-weight: 650;
-}
-
-.dark .experiment .experiment-copy p {
-  color: #acacb8;
-}
-
-.dark .experiment .status,
-.dark .experiment .action {
-  color: #ff70d4;
-}
-
-.dark .experiment .source,
-.dark .experiment .tags li {
-  color: #9c9ca8;
 }
 
 .experiment button.project-link {
@@ -175,7 +158,7 @@
   background: transparent;
 }
 .experiment > .project-link:focus-visible {
-  outline: 2px solid #f800ae;
+  outline: 2px solid var(--folio-accent);
   outline-offset: -4px;
   border-radius: 1rem;
 }
@@ -203,7 +186,7 @@
   outline: none;
 }
 .experiment button.project-link:focus-visible::after {
-  outline: 2px solid #f800ae;
+  outline: 2px solid var(--folio-accent);
   outline-offset: -4px;
   border-radius: 1rem;
 }

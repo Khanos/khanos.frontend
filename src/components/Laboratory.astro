@@ -207,7 +207,7 @@ const experiments: LabProject[] = [
 
   .lab-track:focus-visible,
   button:focus-visible {
-    outline: 2px solid #F800AE;
+    outline: 2px solid var(--folio-accent);
     outline-offset: 3px;
     border-radius: .5rem;
   }
@@ -216,10 +216,8 @@ const experiments: LabProject[] = [
   .carousel-controls[hidden] { display: none; }
   .range { margin: 0; font-size: .8rem; }
   .carousel-buttons { display: flex; gap: .5rem; }
-  .carousel-buttons button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid rgb(120 120 130 / .3); border-radius: 50%; color: #a60075; background: rgb(120 120 130 / .055); font-size: 1.25rem; }
-  .carousel-buttons button:hover { border-color: #a60075; background: rgb(248 0 174 / .06); }
-  :global(.dark) .carousel-buttons button { color: #ff70d4; }
-  :global(.dark) .carousel-buttons button:hover { border-color: #ff70d4; }
+  .carousel-buttons button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--folio-line); border-radius: 50%; color: var(--folio-accent); background: var(--folio-surface); font-size: 1.25rem; }
+  .carousel-buttons button:hover { border-color: var(--folio-accent); background: var(--folio-accent-soft); }
 
   @media (min-width: 640px) {
     .lab-track { grid-auto-columns: calc((100% - var(--gap)) / 2); }

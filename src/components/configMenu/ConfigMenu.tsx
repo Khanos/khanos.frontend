@@ -67,18 +67,18 @@ const ConfigMenu = (props: ConfigMenuProps) => {
       }
     }}>
       <button onClick={toggleMenu} aria-expanded={menuOpen} aria-controls="site-settings" aria-label={t('configs')[theme]} className="py-2 px-2 rounded appearance-none border-none flex transition hover:scale-125">
-        <CogIcon 
-          id="light" 
-          className="theme-toggle-icon size-5 transition-all fill:text-gray-600 dark:fill-gray-200" 
+        <CogIcon
+          id="light"
+          className="theme-toggle-icon size-5 transition-all fill-[var(--folio-secondary)]"
         />
       </button>
-      <ul id="site-settings" style={{ display: menuOpen ? "block" : "none" }} className="dropdown-menu absolute right-0 md:left-0 text-gray-700 pt-1
-        text-sm p-1 min-w-[10rem] rounded-md border border-gray-100 bg-white/90 dark:bg-gray-900/90 dark:border-gray-500/20 shadow-[0_3px_10px_rgb(0,0,0,0.2)] backdrop-blur-md
+      <ul id="site-settings" style={{ display: menuOpen ? "block" : "none" }} className="dropdown-menu absolute right-0 md:left-0 text-[var(--folio-text)] pt-1
+        text-sm p-1 min-w-[10rem] rounded-md border border-[var(--folio-line)] bg-[var(--folio-surface)]/95 shadow-[0_3px_10px_rgb(0,0,0,0.2)] backdrop-blur-md
       ">
-        <li className="px-2 py-1.5 mb-2 cursor-default hover:bg-neutral-400/40 dark:hover:bg-gray-500/50 rounded-sm">
+        <li className="px-2 py-1.5 mb-2 cursor-default hover:bg-[var(--folio-raised)] rounded-sm">
           <label className="flex justify-between cursor-pointer">
             <input type="checkbox" value={theme} onChange={toggleTheme} checked={theme === 'dark' ? true : false} className="sr-only peer"></input>
-            <span className="flex items-center text-sm font-medium text-gray-900 dark:text-gray-300">
+            <span className="flex items-center text-sm font-medium text-[var(--folio-text)]">
             {theme === 'dark' ? (
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
@@ -91,18 +91,18 @@ const ConfigMenu = (props: ConfigMenuProps) => {
             { t('configs')[theme] }
             </span>
             <div className="
-            bg-gray-200 dark:bg-gray-700 dark:border-[#F800AE]
-            peer-checked:bg-gray-200 dark:peer-checked:bg-gray-700 peer-checked:after:border-[#F800AE]
-            after:bg-[#F800AE] after:border-[#F800AE]
+            bg-[var(--folio-raised)] border border-[var(--folio-line)]
+            peer-checked:bg-[var(--folio-raised)] peer-checked:after:border-[var(--folio-accent)]
+            after:bg-[var(--folio-accent)] after:border-[var(--folio-accent)]
             after:top-[-.5px] after:start-[-.5px]
             relative w-10 h-5 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full  after:content-[''] after:absolute after:border after:rounded-full after:h-5 after:w-5 after:transition-all">
             </div>
           </label>
         </li>
-        <li className="px-2 py-1.5 cursor-default hover:bg-neutral-400/40 dark:hover:bg-gray-500/50 rounded-sm">
+        <li className="px-2 py-1.5 cursor-default hover:bg-[var(--folio-raised)] rounded-sm">
           <label className="flex justify-between cursor-pointer">
             <input type="checkbox" value={language} onChange={toggleLanguage} checked={language === 'en' ? true : false} className="sr-only peer"></input>
-            <span className="flex items-center text-sm font-medium text-gray-900 dark:text-gray-300">
+            <span className="flex items-center text-sm font-medium text-[var(--folio-text)]">
               {language === 'en' ? (
                 <EnFlag className="h-4 w-4 mr-2" />
               ) : (
@@ -111,9 +111,9 @@ const ConfigMenu = (props: ConfigMenuProps) => {
               { t('configs')[language] }
             </span>
             <div className="
-            bg-gray-200 dark:bg-gray-700 dark:border-[#F800AE]
-            peer-checked:bg-gray-200 dark:peer-checked:bg-gray-700 peer-checked:after:border-[#F800AE]
-            after:bg-[#F800AE] after:border-[#F800AE]
+            bg-[var(--folio-raised)] border border-[var(--folio-line)]
+            peer-checked:bg-[var(--folio-raised)] peer-checked:after:border-[var(--folio-accent)]
+            after:bg-[var(--folio-accent)] after:border-[var(--folio-accent)]
             after:top-[-.5px] after:start-[-.5px]
             relative w-10 h-5 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full  after:content-[''] after:absolute after:border after:rounded-full after:h-5 after:w-5 after:transition-all">
             </div>

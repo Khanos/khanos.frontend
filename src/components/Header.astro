@@ -47,7 +47,7 @@ const navItems = [
 >
   {homepage && <a class="portfolio-wordmark" href={lang === 'es' ? '/?lang=es#home' : '/#home'} aria-label={`Khanos · ${t('nav').home.title}`}>khanos<span aria-hidden="true">_</span></a>}
   <nav
-    class="flex flex-wrap px-3 text-sm font-medium rounded-full text-gray-600 bg-gray-200/60 dark:bg-black/60  dark:text-gray-200 justify-center items-center"
+    class="flex flex-wrap px-3 text-sm font-medium rounded-full text-[var(--folio-secondary)] bg-[var(--folio-surface)]/85 border border-[var(--folio-line)] justify-center items-center"
     id="nav-menu"
     aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}
   >
@@ -79,7 +79,7 @@ const navItems = [
       const active = reached[reached.length - 1] || sections[0];
       links.forEach(link => {
         const selected = link.dataset.sectionLink === active?.id;
-        link.classList.toggle("text-[#F800AE]", selected);
+        link.classList.toggle("text-[var(--folio-accent)]", selected);
         if (selected) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       });
@@ -102,8 +102,8 @@ const navItems = [
 
 <style>
   nav { max-width: calc(100% - 1rem); backdrop-filter: blur(12px); }
-  nav a:focus-visible { outline: 2px solid #F800AE; outline-offset: -2px; border-radius: 9999px; }
-  nav a[aria-current] { background: rgb(248 0 174 / .1); border-radius: 9999px; }
+  nav a:focus-visible { outline: 2px solid var(--folio-accent); outline-offset: -2px; border-radius: 9999px; }
+  nav a[aria-current] { background: var(--folio-accent-soft); border-radius: 9999px; }
   @media (max-width: 639px) { nav { padding: .25rem; font-size: .75rem; } nav a { padding: .5rem; } }
   @media (prefers-reduced-motion: reduce) { nav { animation: none !important; } nav a { transition: none; } nav a:hover { transform: none; } }
   nav {

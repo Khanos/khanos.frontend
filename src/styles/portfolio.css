@@ -1,17 +1,40 @@
-/* Shared portfolio identity. Opt in through Layout for the homepage and Writing. */
-html[data-portfolio-page] {
-  --folio-bg: #eeede7;
-  --folio-surface: #e6e4dc;
-  --folio-raised: #dedcd4;
-  --folio-text: #20201f;
-  --folio-secondary: #4f504b;
-  --folio-muted: #606159;
-  --folio-accent: #a60068;
-  --folio-onaccent: #fff;
-  --folio-line: #cdcdc3;
+/* Shared Carbón, Ceniza y Menta palette tokens across all pages. */
+:root {
+  --folio-bg: #ecefed;
+  --folio-surface: #e2e6e3;
+  --folio-raised: #d6dcd8;
+  --folio-text: #181c1b;
+  --folio-secondary: #424a47;
+  --folio-muted: #545e5a;
+  --folio-accent: #0a6850;
+  --folio-accent-hover: #07533f;
+  --folio-accent-soft: rgb(10 104 80 / 0.1);
+  --folio-accent-border: rgb(10 104 80 / 0.35);
+  --folio-onaccent: #f4fbf8;
+  --folio-line: #c3cbc6;
+  --folio-stage-a: #3a4440;
+  --folio-stage-b: #9fb8ae;
   --folio-mono:
     ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-
+}
+html.dark {
+  --folio-bg: #121514;
+  --folio-surface: #1a1e1d;
+  --folio-raised: #242a28;
+  --folio-text: #ecf1ee;
+  --folio-secondary: #b8c2bd;
+  --folio-muted: #95a29c;
+  --folio-accent: #62e5bd;
+  --folio-accent-hover: #7ff0cd;
+  --folio-accent-soft: rgb(98 229 189 / 0.12);
+  --folio-accent-border: rgb(98 229 189 / 0.38);
+  --folio-onaccent: #0d1a16;
+  --folio-line: #313936;
+  --folio-stage-a: #252d2a;
+  --folio-stage-b: #2c4039;
+}
+/* Shared portfolio identity. Opt in through Layout for the homepage and Writing. */
+html[data-portfolio-page] {
   /* Metadata 12–14, supporting UI 14–16, prose 16–18; display is fluid. */
   --folio-text-meta: clamp(0.75rem, 0.7rem + 0.15vw, 0.875rem);
   --folio-text-support: clamp(0.875rem, 0.825rem + 0.15vw, 1rem);
@@ -39,21 +62,12 @@ html[data-portfolio-page] {
   --folio-space-section: clamp(3.5rem, 5vw, 5rem);
   --folio-width: 80rem;
   --folio-gutter: clamp(1.25rem, 4vw, 4rem);
-}
-html.dark[data-portfolio-page] {
-  --folio-bg: #111210;
-  --folio-surface: #191a17;
-  --folio-raised: #252620;
-  --folio-text: #eeeee5;
-  --folio-secondary: #bfc1b5;
-  --folio-muted: #a2a597;
-  --folio-accent: #f68abc;
-  --folio-onaccent: #170b13;
-  --folio-line: #32352b;
+  scrollbar-color: var(--folio-line) var(--folio-bg);
 }
 html[data-portfolio-page] body {
   background: var(--folio-bg);
   color: var(--folio-text);
+  caret-color: var(--folio-accent);
   font-size: var(--folio-text-body);
   line-height: var(--folio-leading-body);
 }
