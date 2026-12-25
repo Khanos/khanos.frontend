@@ -29,7 +29,7 @@
 .experiment a:focus-visible {
   outline: 2px solid var(--folio-accent);
   outline-offset: -4px;
-  border-radius: 1rem;
+  border-radius: 0;
 }
 
 .experiment .live-link {
@@ -126,7 +126,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-top: 1rem;
+  margin: 0.9rem 0 1rem;
 }
 
 .experiment .tags li {
@@ -160,7 +160,7 @@
 .experiment > .project-link:focus-visible {
   outline: 2px solid var(--folio-accent);
   outline-offset: -4px;
-  border-radius: 1rem;
+  border-radius: 0;
 }
 .experiment project-details-modal {
   display: contents;
@@ -188,7 +188,7 @@
 .experiment button.project-link:focus-visible::after {
   outline: 2px solid var(--folio-accent);
   outline-offset: -4px;
-  border-radius: 1rem;
+  border-radius: 0;
 }
 .experiment .live-link {
   z-index: 1;

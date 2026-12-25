@@ -14,6 +14,13 @@ const lab = ui[lang].sections.lab;
 const experiments: LabProject[] = [
   {
     liveHref: undefined,
+    ...lab.kstack,
+    image: '/lab/kstack.svg',
+    link: 'https://github.com/Khanos/kstack',
+    tags: ['Node.js', 'CLI', 'AI Agents', 'Zero-dep'],
+  },
+  {
+    liveHref: undefined,
     ...lab.driveMount,
     image: LabDriveMountImage,
     link: 'https://github.com/Khanos/drivemount',
@@ -189,7 +196,7 @@ const experiments: LabProject[] = [
   lab-carousel { display: block; min-width: 0; }
 
   .lab-track {
-    --gap: 1rem;
+    --gap: 1.25rem;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: calc(100% - 1.75rem);
