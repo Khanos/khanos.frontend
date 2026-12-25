@@ -20,7 +20,7 @@ for (const lang of ['en', 'es']) {
       await expect(section.getByRole('heading', { level: 4 })).toHaveCount(10);
       const current = section.locator('article').first();
       await expect(current).toHaveClass(/experience-current/);
-      await expect(current.locator('h4')).toHaveText(lang === 'en' ? 'Full-Stack Software Engineer' : 'Ingeniero de Software Full-Stack');
+      await expect(current.locator('h4')).toHaveText(lang === 'en' ? 'Software Engineer' : 'Ingeniero de Software');
       await expect(current).toContainText('Jobsity');
       await expect(current.locator('.experience-date')).toHaveText(lang === 'en' ? 'October 2024 – Present' : 'Octubre de 2024 – Actualidad');
       await expect(current.getByRole('link')).toHaveAttribute('href', 'https://www.kenect.com');

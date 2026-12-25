@@ -5,8 +5,8 @@ import { urlShowcase } from './project-showcases';
 const en =  {
   layouts: {
     home: {
-      title: `Epilef Rodriguez | Senior Full-Stack Engineer`,
-      description: `Senior Full-Stack Engineer based in Spain, specializing in React, TypeScript, Node.js, and scalable web applications for international teams.`,
+      title: `Epilef Rodriguez | Senior Software Engineer`,
+      description: `Senior Software Engineer based in Spain, specializing in React, TypeScript, Node.js, and scalable web applications for international teams.`,
     },
     blog: {
       title: `Writing | khanos_`,
@@ -82,7 +82,7 @@ const en =  {
         linkLabel: 'Open experiment',
       },
       url: {
-        status: 'Full-stack tool',
+        status: 'Web tool',
         title: 'URL Shortener',
         imgAlt: 'URL Shortener with URL input and saved links',
         description: 'Manage short links as the owner. Shared short links remain public.',
@@ -106,7 +106,7 @@ const en =  {
       invoice: {
         title: 'Invoice Editor',
         imgAlt: 'Illustration of an invoice editor beside an A4 preview with sample line items',
-        status: 'Full-stack tool',
+        status: 'Web tool',
         description: 'A bilingual invoice editor with live A4 preview, browser print/PDF export, Google sign-in, and account-scoped invoices in Postgres.',
         linkLabel: 'View repository',
       },
@@ -172,13 +172,13 @@ const en =  {
       label: 'about',
       personalImageAlt: 'Epilef Rodriguez',
       personalDescription: `
-      <p>I’m <strong>Epilef Rodriguez</strong>, a Senior Full-Stack Engineer based in Spain, working with international and distributed teams.</p>
+      <p>I’m <strong>Epilef Rodriguez</strong>, a Senior Software Engineer based in Spain, working with international and distributed teams.</p>
       <p>I enjoy turning complex requirements into useful software, sharing what I learn, and a good cup of coffee. Let’s talk about senior engineering roles, remote collaboration, and the products your team is building.</p>
       `
     },
   },
   hero: {
-    title: 'Senior Full-Stack Engineer',
+    title: 'Senior Software Engineer',
     profileAlt: 'Epilef Rodriguez',
     badge: 'Software Engineer',
     name: 'Epilef Rodriguez',
@@ -191,6 +191,9 @@ const en =  {
     portraitCaption: 'Engineer. Builder. Curious by default.',
     resume: 'Request résumé',
     resumeSubject: 'Résumé request',
+    resumeCopied: 'Email copied:',
+    resumeFallback: 'Send a request to:',
+    resumeOpenGmail: 'Open in Gmail',
     socialLabel: 'Professional profiles',
     pills: {
       mail: 'Email',

@@ -5,8 +5,8 @@ import { urlShowcase } from './project-showcases';
 const es =  {
   layouts: {
     home: {
-      title: `Epilef Rodriguez | Ingeniero Full-Stack Senior`,
-      description: `Ingeniero Full-Stack Senior en España, especializado en React, TypeScript, Node.js y aplicaciones web escalables para equipos internacionales.`,
+      title: `Epilef Rodriguez | Ingeniero de Software Senior`,
+      description: `Ingeniero de Software Senior en España, especializado en React, TypeScript, Node.js y aplicaciones web escalables para equipos internacionales.`,
     },
     blog: {
       title: `Artículos | khanos_`,
@@ -86,7 +86,7 @@ const es =  {
         linkLabel: 'Abrir experimento',
       },
       url: {
-        status: 'Herramienta full-stack',
+        status: 'Herramienta web',
         title: 'Acortador de URL',
         imgAlt: 'Acortador de URL con entrada de enlaces y tabla de enlaces guardados',
         description: 'Gestiona enlaces como propietario. Los enlaces compartidos siguen siendo públicos.',
@@ -110,7 +110,7 @@ const es =  {
       invoice: {
         title: 'Editor de facturas',
         imgAlt: 'Ilustración de un editor de facturas junto a una vista previa A4 con conceptos de ejemplo',
-        status: 'Herramienta full-stack',
+        status: 'Herramienta web',
         description: 'Un editor de facturas bilingüe con vista previa A4, impresión y PDF desde el navegador, acceso con Google y facturas por cuenta en Postgres.',
         linkLabel: 'Ver repositorio',
       },
@@ -176,15 +176,15 @@ const es =  {
       label: 'acerca',
       personalImageAlt: 'Epilef Rodriguez',
       personalDescription: `
-      <p>Soy <strong>Epilef Rodriguez</strong>, Ingeniero Full-Stack Senior en España. Trabajo con equipos internacionales y distribuidos.</p>
+      <p>Soy <strong>Epilef Rodriguez</strong>, Ingeniero de Software Senior en España. Trabajo con equipos internacionales y distribuidos.</p>
       <p>Disfruto convirtiendo requisitos complejos en software útil, compartiendo lo que aprendo y tomando un buen café. Hablemos de oportunidades de ingeniería senior, colaboración remota y los productos que construye tu equipo.</p>
       `
     },
   },
   hero: {
-    title: 'Ingeniero Full-Stack Senior',
+    title: 'Ingeniero de Software Senior',
     profileAlt: 'Epilef Rodriguez',
-    badge: 'Ingeniero Full-Stack',
+    badge: 'Ingeniero de Software',
     name: 'Epilef Rodriguez',
     technology: 'React · TypeScript · Node.js · Arquitectura de software',
     location: 'En España · Colaborando con equipos internacionales',
@@ -195,6 +195,9 @@ const es =  {
     portraitCaption: 'Ingeniero. Constructor. Siempre curioso.',
     resume: 'Solicitar CV',
     resumeSubject: 'Solicitud de currículum',
+    resumeCopied: 'Correo copiado:',
+    resumeFallback: 'Envía tu solicitud a:',
+    resumeOpenGmail: 'Abrir en Gmail',
     socialLabel: 'Perfiles profesionales',
     pills: {
       mail: 'Correo',

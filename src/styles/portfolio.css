@@ -1,37 +1,37 @@
 /* Shared Carbón, Ceniza y Menta palette tokens across all pages. */
 :root {
-  --folio-bg: #ecefed;
-  --folio-surface: #e2e6e3;
-  --folio-raised: #d6dcd8;
-  --folio-text: #181c1b;
-  --folio-secondary: #424a47;
-  --folio-muted: #545e5a;
-  --folio-accent: #0a6850;
-  --folio-accent-hover: #07533f;
-  --folio-accent-soft: rgb(10 104 80 / 0.1);
-  --folio-accent-border: rgb(10 104 80 / 0.35);
+  --folio-bg: #eeefee;
+  --folio-surface: #e4e6e5;
+  --folio-raised: #d8dbd9;
+  --folio-text: #161918;
+  --folio-secondary: #404644;
+  --folio-muted: #535b58;
+  --folio-accent: #067355;
+  --folio-accent-hover: #045c44;
+  --folio-accent-soft: rgb(6 115 85 / 0.1);
+  --folio-accent-border: rgb(6 115 85 / 0.38);
   --folio-onaccent: #f4fbf8;
-  --folio-line: #c3cbc6;
-  --folio-stage-a: #3a4440;
-  --folio-stage-b: #9fb8ae;
+  --folio-line: #c4c9c7;
+  --folio-stage-a: #3a403e;
+  --folio-stage-b: #9cb5ac;
   --folio-mono:
     ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 html.dark {
-  --folio-bg: #121514;
-  --folio-surface: #1a1e1d;
-  --folio-raised: #242a28;
-  --folio-text: #ecf1ee;
-  --folio-secondary: #b8c2bd;
-  --folio-muted: #95a29c;
-  --folio-accent: #62e5bd;
-  --folio-accent-hover: #7ff0cd;
-  --folio-accent-soft: rgb(98 229 189 / 0.12);
-  --folio-accent-border: rgb(98 229 189 / 0.38);
-  --folio-onaccent: #0d1a16;
-  --folio-line: #313936;
-  --folio-stage-a: #252d2a;
-  --folio-stage-b: #2c4039;
+  --folio-bg: #111312;
+  --folio-surface: #181b1a;
+  --folio-raised: #222625;
+  --folio-text: #edf0ef;
+  --folio-secondary: #b7bfbc;
+  --folio-muted: #949f9b;
+  --folio-accent: #45eab5;
+  --folio-accent-hover: #6ef2c7;
+  --folio-accent-soft: rgb(69 234 181 / 0.12);
+  --folio-accent-border: rgb(69 234 181 / 0.42);
+  --folio-onaccent: #091a14;
+  --folio-line: #2f3533;
+  --folio-stage-a: #222625;
+  --folio-stage-b: #243630;
 }
 /* Shared portfolio identity. Opt in through Layout for the homepage and Writing. */
 html[data-portfolio-page] {
@@ -398,6 +398,37 @@ html[data-portfolio-page] #contact > div a {
 }
 html[data-portfolio-page] #contact > div a:hover {
   border-color: var(--folio-accent);
+}
+html[data-portfolio-page] .mailto-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--folio-space-2);
+  margin-top: var(--folio-space-3);
+  padding: var(--folio-space-2) var(--folio-space-3);
+  border: 1px solid var(--folio-accent-border);
+  background: var(--folio-accent-soft);
+  color: var(--folio-text);
+  font-size: var(--folio-text-meta);
+  line-height: 1.5;
+  max-width: fit-content;
+}
+html[data-portfolio-page] .mailto-feedback[hidden] {
+  display: none;
+}
+html[data-portfolio-page] .mailto-feedback code {
+  font-family: var(--folio-mono);
+  color: var(--folio-text);
+  user-select: all;
+}
+html[data-portfolio-page] .mailto-feedback a {
+  color: var(--folio-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+html[data-portfolio-page] .mailto-feedback a:hover {
+  color: var(--folio-text);
 }
 html[data-portfolio-page] body > footer {
   max-width: var(--folio-width);
