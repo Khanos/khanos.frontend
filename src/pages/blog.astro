@@ -28,6 +28,16 @@ const alternate = (language: string) => {
   if (page > 1) url.searchParams.set('page', String(page));
   return url.href;
 };
+const blogSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  url: alternate(lang),
+  inLanguage: lang,
+  isPartOf: { '@id': new URL('/#website', site).href },
+  author: { '@id': new URL('/#person', site).href },
+};
 ---
 <Layout title={title} description={description} language={lang} writing>
   <Fragment slot="head">
@@ -35,6 +45,8 @@ const alternate = (language: string) => {
     <link rel="alternate" hreflang="es" href={alternate('es')} />
     <link rel="alternate" hreflang="x-default" href={alternate('en')} />
     <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_GB' : 'es_ES'} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(blogSchema).replace(/</g, '\\u003c')} />
   </Fragment>
   <main id="main-content" tabindex="-1" class="portfolio-main journal-main">
     <div id="blog" class="journal-container">

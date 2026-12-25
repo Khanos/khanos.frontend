@@ -27,24 +27,49 @@ if (post.categories.length) {
     related = candidates.filter(candidate => candidate.slug !== post.slug && candidate.categories.some(category => post.categories.includes(category))).slice(0, 2);
   } catch { /* Related reading is optional; keep the article available. */ }
 }
-const canonical = new URL(`/blog/${post.slug}`, Astro.site || Astro.url.origin).href;
+const site = Astro.site || Astro.url.origin;
+const canonical = new URL(`/blog/${post.slug}`, site).href;
+const personId = new URL('/#person', site).href;
+const homeUrl = lang === 'es' ? new URL('/?lang=es', site).href : new URL('/', site).href;
+const writingUrl = lang === 'es' ? new URL('/blog?lang=es', site).href : new URL('/blog', site).href;
+const pageTitle = `${post.title} | khanos_`;
 const schema = {
-  '@context': 'https://schema.org', '@type': 'BlogPosting',
-  headline: post.title, description: post.excerpt || post.title,
-  url: canonical, mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-  inLanguage: post.language, datePublished: post.publishedAt, dateModified: post.updatedAt,
-  ...(cover ? { image: cover } : {}),
-  ...(!post.anonymous && post.author ? { author: { '@type': 'Person', name: post.author } } : {}),
-  ...(post.categories.length ? { articleSection: post.categories } : {}),
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.excerpt || post.title,
+      url: canonical,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+      inLanguage: post.language,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      publisher: { '@id': personId },
+      ...(cover ? { image: cover } : {}),
+      ...(!post.anonymous && post.author ? { author: { '@type': 'Person', '@id': personId, name: post.author } } : {}),
+      ...(post.categories.length ? { articleSection: post.categories } : {}),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: lang === 'es' ? 'Inicio' : 'Home', item: homeUrl },
+        { '@type': 'ListItem', position: 2, name: lang === 'es' ? 'Artículos' : 'Writing', item: writingUrl },
+        { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
+      ],
+    },
+  ],
 };
 const back = lang === 'es' ? 'Volver a Artículos' : 'Back to Writing';
 ---
-<Layout title={post.title} description={post.excerpt || post.title} anonymous={post.anonymous} authorName={post.author}
-  article language={post.language} socialImage={cover || undefined} writing>
+<Layout title={pageTitle} description={post.excerpt || post.title} anonymous={post.anonymous} authorName={post.author}
+  article language={post.language} socialImage={cover || undefined} socialImageAlt={post.title} writing>
   <Fragment slot="head">
     <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
     <meta property="article:published_time" content={post.publishedAt} />
     <meta property="article:modified_time" content={post.updatedAt} />
+    {!post.anonymous && post.author && <meta property="article:author" content={post.author} />}
+    {post.categories.map((category) => <meta property="article:tag" content={category} />)}
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
   </Fragment>
   <main id="main-content" tabindex="-1" class="portfolio-main journal-main">

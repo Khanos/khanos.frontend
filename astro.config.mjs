@@ -21,11 +21,19 @@ export default defineConfig({
   integrations: [
     mdx(),
     tailwind(), 
-    robotsTxt(), 
+    robotsTxt({
+      policy: [
+        {
+          userAgent: '*',
+          allow: '/',
+          disallow: ['/admin/', '/api/', '/url', '/mercadoEpi'],
+        },
+      ],
+    }),
     sitemap({
       customPages: ['/?lang=es', '/blog?lang=es'].map((path) => new URL(path, site).href),
       customSitemaps: [new URL('/blog-sitemap.xml', site).href],
-      filter: (url) => !/^\/(?:admin\/blog|url)(?:\/|$)/.test(new URL(url).pathname),
+      filter: (url) => !/^\/(?:admin\/blog|url|mercadoEpi)(?:\/|$)/.test(new URL(url).pathname),
       serialize: (item) => {
         const url = new URL(item.url);
         url.pathname = url.pathname.replace(/\/+$/, '') || '/';

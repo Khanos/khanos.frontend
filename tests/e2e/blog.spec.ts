@@ -19,8 +19,8 @@ for (const language of ['en', 'es']) {
     await expect(page).toHaveURL(new RegExp(`/blog/${language}/6-state-of-devs-2026-ai-workflow$`));
     await expect(page.locator('html')).toHaveAttribute('lang', language);
     await expect(page.locator('title')).toHaveCount(1);
-    await expect(page).toHaveTitle(`${language === 'en' ? 'Article' : 'Artículo'} 6`);
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', `${language === 'en' ? 'Article' : 'Artículo'} 6`);
+    await expect(page).toHaveTitle(`${language === 'en' ? 'Article' : 'Artículo'} 6 | khanos_`);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', `${language === 'en' ? 'Article' : 'Artículo'} 6 | khanos_`);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.epilef.app/blog/${language}/6-state-of-devs-2026-ai-workflow`);
     await expect(page.locator('main .prose strong').first()).toHaveText('useful');
     await expect(page.locator('[data-chart="code"]')).toBeVisible();
@@ -110,11 +110,14 @@ for (const language of ['en', 'es']) {
         const prose = await page.locator('.journal-prose').evaluate(node => ({ width: node.getBoundingClientRect().width, max: getComputedStyle(node).maxWidth, font: parseFloat(getComputedStyle(node).fontSize), family: getComputedStyle(node).fontFamily }));
         expect(prose.font).toBeGreaterThanOrEqual(16);
         expect(prose.width).toBeLessThanOrEqual(parseFloat(prose.max));
-        const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || '{}');
+        const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() || '{}');
+        const schema = ld['@graph'].find((node: { '@type': string }) => node['@type'] === 'BlogPosting');
+        const breadcrumb = ld['@graph'].find((node: { '@type': string }) => node['@type'] === 'BreadcrumbList');
         expect(schema['@type']).toBe('BlogPosting');
         expect(schema.inLanguage).toBe(language);
         expect(schema.author).toBeUndefined();
         expect(schema.url).toContain(`/blog/${language}/6-state-of-devs`);
+        expect(breadcrumb.itemListElement).toHaveLength(3);
         await expect(page.locator('.journal-related .journal-card-title').first()).toHaveJSProperty('tagName', 'H3');
         await page.evaluate(() => scrollTo(0, 0));
         await page.screenshot({ path: testInfo.outputPath(`article-${width}.png`), fullPage: true });

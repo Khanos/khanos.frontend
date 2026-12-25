@@ -319,18 +319,24 @@ for (const lang of ['en', 'es']) {
       const description = await page.locator('meta[name="description"]').getAttribute('content');
       expect(description).toContain('React, TypeScript, Node.js');
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
-      for (const prefix of ['og', 'twitter']) {
-        await expect(page.locator(`meta[property="${prefix}:title"]`)).toHaveAttribute('content', title);
-        await expect(page.locator(`meta[property="${prefix}:description"]`)).toHaveAttribute('content', description!);
-        await expect(page.locator(`meta[property="${prefix}:url"]`)).toHaveAttribute('content', canonical);
-        await expect(page.locator(`meta[property="${prefix}:image"]`)).toHaveAttribute('content', /^https:\/\/www\.epilef\.app\//);
-      }
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description!);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/www\.epilef\.app\/img\/og-default\.png$/);
+      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+      await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', title);
+      await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content', description!);
+      await expect(page.locator('meta[name="twitter:url"]')).toHaveAttribute('content', canonical);
+      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /^https:\/\/www\.epilef\.app\/img\/og-default\.png$/);
       await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://www.epilef.app/');
       await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', 'https://www.epilef.app/?lang=es');
-      const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-      expect(person).toMatchObject({ '@type': 'Person', name: 'Epilef Rodriguez', homeLocation: { name: 'Spain' }, email: 'epilef.rodriguez@gmail.com' });
+      const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      const person = ld['@graph'].find((node: { '@type': string }) => node['@type'] === 'Person');
+      expect(person).toMatchObject({ '@type': 'Person', name: 'Epilef Rodriguez', alternateName: 'khanos', homeLocation: { name: 'Spain' }, email: 'epilef.rodriguez@gmail.com' });
       expect(person).not.toHaveProperty('worksFor');
       expect(person.sameAs).toContain('https://github.com/Khanos');
+      expect(ld['@graph'].some((node: { '@type': string }) => node['@type'] === 'WebSite')).toBe(true);
+      expect(ld['@graph'].some((node: { '@type': string }) => node['@type'] === 'ProfilePage')).toBe(true);
       await expect(page.locator('#projects article')).toHaveCount(4);
       await expect(page.locator('#projects dt')).toHaveCount(12);
       await expect(page.locator('#project-achieve-platforms')).toContainText('Contentful');
