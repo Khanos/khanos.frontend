@@ -35,7 +35,7 @@ pnpm dev
 ## Backend integration and owner access
 
 Public GitHub search and numeric short-link redirects use `PUBLIC_BACKEND_API_URL`
-(default `https://khanos-backend.herokuapp.com/api/`). Set this public, credential-free
+(default `https://khanos-backend.vercel.app/api/`). Set this public, credential-free
 HTTPS base URL with a trailing slash in both build and runtime environments. Development
 allows HTTP only on loopback. Public browser reads omit credentials, check HTTP/JSON
 contracts and have an eight-second deadline. A provider failure is shown as a retryable

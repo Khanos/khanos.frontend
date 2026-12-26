@@ -105,7 +105,7 @@ const projects:ProjectType[] = [
     tags: ["javascript", "nodejs", "express", "mongodb", "sql", "jest", "heroku", "github"],
     image: "../assets/img/projects/backend.png",
     imageAlt: "Backend Lab",
-    link: "https://khanos-backend.herokuapp.com/",
+    link: "https://khanos-backend.vercel.app/",
     github: "https://github.com/Khanos/khanos.backend",
   },
 ];
