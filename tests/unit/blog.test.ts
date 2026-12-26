@@ -46,10 +46,10 @@ it('retains chart markup, percentage bars, keyboard access and escaped labels', 
   expect(renderBlog('<h3 id="location">Title</h3>')).not.toContain('id=');
 });
 it('resolves backend asset URLs and blocks unsafe image sources', () => {
-  expect(blogAsset('/blog-assets/images/test.jpg')).toBe('https://khanos-backend.herokuapp.com/blog-assets/images/test.jpg');
+  expect(blogAsset('/blog-assets/images/test.jpg')).toBe('https://khanos-backend.vercel.app/blog-assets/images/test.jpg');
   expect(blogAsset('https://example.com/cover.jpg')).toBe('https://example.com/cover.jpg');
   expect(blogAsset('javascript:alert(1)')).toBe('');
-  expect(renderBlog('![Cover](/blog-assets/images/test.jpg)')).toContain('https://khanos-backend.herokuapp.com/blog-assets/images/test.jpg');
+  expect(renderBlog('![Cover](/blog-assets/images/test.jpg)')).toContain('https://khanos-backend.vercel.app/blog-assets/images/test.jpg');
   expect(renderBlog('<img src="http://external.example/a.jpg">')).not.toContain('external.example');
 });
 
