@@ -58,6 +58,22 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
         document.documentElement.classList.toggle('dark', theme === 'dark');
       } catch { /* Keep the server-rendered theme when storage is unavailable. */ }
     </script>
+    <script is:inline>
+      if (!window.__folioTransitionsBound) {
+        window.__folioTransitionsBound = true;
+        document.addEventListener('astro:before-preparation', () => {
+          document.documentElement.style.scrollBehavior = 'auto';
+        });
+        document.addEventListener('astro:before-swap', (event) => {
+          const isDark = document.documentElement.classList.contains('dark');
+          event.newDocument.documentElement.classList.toggle('dark', isDark);
+          event.newDocument.documentElement.style.scrollBehavior = 'auto';
+        });
+        document.addEventListener('astro:page-load', () => {
+          document.documentElement.style.scrollBehavior = '';
+        });
+      }
+    </script>
     {skipIndex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Primary Meta Tags -->
@@ -175,29 +191,38 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
           display: block;
         }
 
+      ::view-transition-old(root) {
+        animation: folio-fade-out 140ms ease-out both;
+      }
+
+      ::view-transition-new(root) {
+        animation: folio-fade-in 160ms ease-out both;
+      }
+
+      ::view-transition-group(site-header),
+      ::view-transition-old(site-header),
+      ::view-transition-new(site-header) {
+        animation: none;
+      }
+
+      @keyframes folio-fade-out {
+        from { opacity: 1; }
+        to { opacity: 0; }
+      }
+
+      @keyframes folio-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
         }
-      }
 
-      #header-nav {
-        animation: blur linear both 0.5s;
-        animation-timeline: scroll();
-        animation-range: 0 500px;
-      }
-
-      @keyframes blur {
-        to {
-          backdrop-filter: blur(20px);
-          border-width: 1px;
-          border-color: var(--folio-line);
-          padding: 0.25rem 0.75rem;
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          background-color: var(--folio-surface);
-          border-radius: 9999px;
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+          animation: none;
         }
       }
     </style>

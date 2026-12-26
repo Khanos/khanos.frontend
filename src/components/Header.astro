@@ -43,6 +43,7 @@ const navItems = [
 ---
 
 <header
+  transition:name="site-header"
   class="fixed top-0 z-10 flex items-center justify-center w-full mx-auto mt-2"
 >
   {homepage && <a class="portfolio-wordmark" href={lang === 'es' ? '/?lang=es#home' : '/#home'} aria-label={`Khanos · ${t('nav').home.title}`}>khanos<span aria-hidden="true">_</span></a>}
@@ -64,7 +65,7 @@ const navItems = [
       </a>
       ))
     }
-    <ConfigMenu lang={lang} client:only="react" />
+    <ConfigMenu lang={lang} client:only="react" transition:persist={`config-menu-${lang}`} />
   </nav>
 </header>
 
