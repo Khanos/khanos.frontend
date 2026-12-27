@@ -47,9 +47,8 @@ public blog architecture described there.
 - `pnpm preview`: invoke the configured Astro preview command; check adapter
   support before relying on it for production verification.
 
-Prefer pnpm, matching package metadata and Vercel's build command. Both
-`pnpm-lock.yaml` and `package-lock.json` exist; avoid unrelated lockfile churn
-or deleting either without an explicit migration task.
+Prefer pnpm, matching package metadata and Vercel's build command (`pnpm-lock.yaml`
+is the only maintained lockfile).
 
 ## Code map
 
