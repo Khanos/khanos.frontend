@@ -5,7 +5,6 @@ import "../styles/blog-editorial.css"
 
 import Header from "../components/Header.astro"
 import Footer from "../components/Footer.astro"
-import { ClientRouter } from "astro:transitions"
 import { setDefaultLang } from '../i18n/ui';
 import { ui } from '../i18n/ui';
 import Analytics from '@vercel/analytics/astro';
@@ -51,28 +50,12 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width" />
-    <script is:inline data-astro-rerun>
+    <script is:inline>
       try {
         const stored = localStorage.getItem('theme');
         const theme = stored === 'light' || stored === 'dark' ? stored : document.documentElement.dataset.portfolioPage === 'true' ? 'dark' : 'light';
         document.documentElement.classList.toggle('dark', theme === 'dark');
       } catch { /* Keep the server-rendered theme when storage is unavailable. */ }
-    </script>
-    <script is:inline>
-      if (!window.__folioTransitionsBound) {
-        window.__folioTransitionsBound = true;
-        document.addEventListener('astro:before-preparation', () => {
-          document.documentElement.style.scrollBehavior = 'auto';
-        });
-        document.addEventListener('astro:before-swap', (event) => {
-          const isDark = document.documentElement.classList.contains('dark');
-          event.newDocument.documentElement.classList.toggle('dark', isDark);
-          event.newDocument.documentElement.style.scrollBehavior = 'auto';
-        });
-        document.addEventListener('astro:page-load', () => {
-          document.documentElement.style.scrollBehavior = '';
-        });
-      }
     </script>
     {skipIndex && <meta name="robots" content="noindex, nofollow" />}
 
@@ -135,7 +118,6 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    {!ownerPage && <ClientRouter />}
     <Analytics />
     <!-- Google Tag Manager -->
     <script>
@@ -191,38 +173,9 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
           display: block;
         }
 
-      ::view-transition-old(root) {
-        animation: folio-fade-out 140ms ease-out both;
-      }
-
-      ::view-transition-new(root) {
-        animation: folio-fade-in 160ms ease-out both;
-      }
-
-      ::view-transition-group(site-header),
-      ::view-transition-old(site-header),
-      ::view-transition-new(site-header) {
-        animation: none;
-      }
-
-      @keyframes folio-fade-out {
-        from { opacity: 1; }
-        to { opacity: 0; }
-      }
-
-      @keyframes folio-fade-in {
-        from { opacity: 0; }
-        to { opacity: 1; }
-      }
-
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
-        }
-
-        ::view-transition-old(root),
-        ::view-transition-new(root) {
-          animation: none;
         }
       }
     </style>

@@ -43,7 +43,6 @@ const navItems = [
 ---
 
 <header
-  transition:name="site-header"
   class="fixed top-0 z-10 flex items-center justify-center w-full mx-auto mt-2"
 >
   {homepage && <a class="portfolio-wordmark" href={lang === 'es' ? '/?lang=es#home' : '/#home'} aria-label={`Khanos · ${t('nav').home.title}`}>khanos<span aria-hidden="true">_</span></a>}
@@ -65,16 +64,15 @@ const navItems = [
       </a>
       ))
     }
-    <ConfigMenu lang={lang} client:only="react" transition:persist={`config-menu-${lang}`} />
+    <ConfigMenu lang={lang} client:only="react" />
   </nav>
 </header>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-section-link]"));
-    const sections = links.map(link => document.getElementById(link.dataset.sectionLink!))
-      .filter((section): section is HTMLElement => section !== null);
-    if (!sections.length) return;
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-section-link]"));
+  const sections = links.map(link => document.getElementById(link.dataset.sectionLink!))
+    .filter((section): section is HTMLElement => section !== null);
+  if (sections.length) {
     const updateActive = () => {
       const reached = sections.filter(section => section.getBoundingClientRect().top <= window.innerHeight * .35);
       const active = reached[reached.length - 1] || sections[0];
@@ -94,11 +92,7 @@ const navItems = [
     updateActive();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    document.addEventListener("astro:before-swap", () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    }, { once: true });
-  });
+  }
 </script>
 
 <style>
