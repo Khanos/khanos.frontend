@@ -7,13 +7,17 @@ import { highlightParts } from '../../src/utils/github';
 const record = { _id: '012345678901234567890abc', original_url: 'https://example.com', short_url: 42, creation_date: '2026-01-01' };
 afterEach(() => vi.unstubAllGlobals());
 it('encodes literal GitHub text and keeps public requests credential-free', async () => {
-  const fetch = vi.fn().mockResolvedValue(Response.json({ total_count: 0, incomplete_results: false, items: [] }));
+  const fetch = vi.fn().mockImplementation(() => Promise.resolve(Response.json({ total_count: 0, incomplete_results: false, items: [] })));
   vi.stubGlobal('fetch', fetch);
   await searchGithubCommits('fix/parser?bug#[]');
   const [url, options] = fetch.mock.calls[0];
   expect(url.pathname).toBe('/api/github/getCommits/fix%2Fparser%3Fbug%23%5B%5D');
   expect(url.search).toBe('');
   expect(options.credentials).toBe('omit');
+  await searchGithubCommits('cheese', { page: 2, perPage: 12 });
+  const [pagedUrl] = fetch.mock.calls[1];
+  expect(pagedUrl.pathname).toBe('/api/github/getCommits/cheese');
+  expect(pagedUrl.search).toBe('?page=2&per_page=12');
 });
 it('normalizes legacy padding and preserves large codes in public lookup', async () => {
   const fetch = vi.fn().mockResolvedValue(Response.json(record));

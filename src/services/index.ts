@@ -1,8 +1,25 @@
 import { apiJson, ApiRequestError, backendBase, URL_LIST_BYTES, URL_RECORD_BYTES } from './api';
 import { isGithubSearch, urlListForLimit, urlRecordForCode, urlRecordForOriginal, normalizedCode, validOriginalUrl } from './contracts';
 
-export const searchGithubCommits = async (search: string, signal?: AbortSignal) =>
-  apiJson(new URL(`github/getCommits/${encodeURIComponent(search)}`, backendBase()), { credentials: 'omit', signal }, isGithubSearch);
+export interface GithubSearchOptions {
+  signal?: AbortSignal;
+  page?: number;
+  perPage?: number;
+}
+
+export const searchGithubCommits = async (
+  search: string,
+  signalOrOptions?: AbortSignal | GithubSearchOptions,
+) => {
+  const options =
+    signalOrOptions instanceof AbortSignal
+      ? { signal: signalOrOptions }
+      : signalOrOptions;
+  const url = new URL(`github/getCommits/${encodeURIComponent(search)}`, backendBase());
+  if (options?.page && options.page > 1) url.searchParams.set('page', String(options.page));
+  if (options?.perPage) url.searchParams.set('per_page', String(options.perPage));
+  return apiJson(url, { credentials: 'omit', signal: options?.signal }, isGithubSearch);
+};
 export const getUrlData = async (urlId: string) => {
   const code = normalizedCode(urlId);
   if (code === null) throw new ApiRequestError(400);
