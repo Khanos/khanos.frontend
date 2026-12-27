@@ -109,8 +109,7 @@ pnpm test:e2e                      # homepage and backend compatibility browser 
 pnpm build                        # Astro typecheck and production build
 ```
 
-The same scripts can be run with `npm run` after installing with pnpm. The
-legacy `package-lock.json` predates the current Astro dependencies; use the
+The same scripts can be run with `npm run` after installing with pnpm; use the
 maintained `pnpm-lock.yaml` for installs. Vitest covers publication dates,
 latest-post selection, excerpt cleanup, and reading-time estimates. Playwright
 covers homepage hierarchy, article routes, English/Spanish content, navigation

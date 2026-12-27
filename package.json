@@ -17,18 +17,17 @@
     "test:runtime": "node --no-experimental-require-module tests/build-runtime.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "0.9.10",
-    "@astrojs/mdx": "8.0.2",
-    "@astrojs/react": "^6.0.5",
-    "@astrojs/sitemap": "3.7.4",
+    "@astrojs/check": "0.9.12",
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/react": "^6.0.6",
+    "@astrojs/sitemap": "3.7.8",
     "@astrojs/tailwind": "5.1.0",
     "@fontsource-variable/onest": "5.0.4",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/blob": "2.8.0",
-    "astro": "^7.4.7",
-    "astro-robots-txt": "^1.0.0",
+    "@vercel/blob": "2.9.0",
+    "astro": "^7.5.3",
     "markdown-it": "^15.0.3",
     "prettier": "^3.3.3",
     "react": "^18.3.1",
@@ -36,27 +35,41 @@
     "react-icons": "^5.3.0",
     "react-syntax-highlighter": "^15.5.0",
     "sanitize-html": "^2.18.2",
-    "sharp": "^0.35.5",
-    "tailwindcss": "3.4.9",
+    "sharp": "^0.35.6",
+    "tailwindcss": "3.4.19",
     "typescript": "5.5.4",
     "zod-to-json-schema": "3.23.5"
   },
   "devDependencies": {
-    "@astrojs/vercel": "^11.0.10",
+    "@astrojs/vercel": "^11.0.22",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/typography": "^0.5.14",
     "@types/markdown-it": "^14.2.0",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@types/sanitize-html": "^2.16.2",
     "oxlint": "^1.98.0",
-    "vite": "8.4.0",
+    "vite": "8.4.6",
     "vitest": "^5.0.3"
   },
   "engines": {
     "node": "24.x"
   },
-  "overrides": {
-    "prismjs": ">=1.30.0"
+  "pnpm": {
+    "overrides": {
+      "cross-spawn": "^7.1.1",
+      "css-what": "^8.1.0",
+      "devalue": "^5.9.3",
+      "domutils": "^4.1.0",
+      "fast-uri": "^3.1.9",
+      "postcss-selector-parser": "^6.1.6",
+      "prismjs": "^1.30.0",
+      "semver@<7.0.0": "^6.3.2",
+      "semver@>=7.0.0": "^7.8.6",
+      "source-map-js": "^1.2.2",
+      "tar": "^8.0.2",
+      "undici@<7.0.0": "^6.29.1",
+      "zod": "^4.6.6"
+    }
   },
   "resolution": {
     "zod-to-json-schema": "3.23.x"

@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /url
+Disallow: /mercadoEpi
+Allow: /
+Sitemap: https://www.epilef.app/sitemap-index.xml

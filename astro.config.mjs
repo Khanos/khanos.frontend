@@ -3,7 +3,6 @@ import { loadEnv } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { parseBackendBase } from './src/config/backend.mjs';
 import tailwind from "@astrojs/tailwind";
-import robotsTxt from "astro-robots-txt";
 import react from "@astrojs/react";
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
@@ -20,16 +19,7 @@ const site = 'https://www.epilef.app/';
 export default defineConfig({
   integrations: [
     mdx(),
-    tailwind(), 
-    robotsTxt({
-      policy: [
-        {
-          userAgent: '*',
-          allow: '/',
-          disallow: ['/admin/', '/api/', '/url', '/mercadoEpi'],
-        },
-      ],
-    }),
+    tailwind(),
     sitemap({
       customPages: ['/?lang=es', '/blog?lang=es'].map((path) => new URL(path, site).href),
       customSitemaps: [new URL('/blog-sitemap.xml', site).href],
