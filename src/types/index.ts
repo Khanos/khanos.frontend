@@ -1,25 +1,32 @@
 // Github types
+export type SupportedLang = 'en' | 'es';
+
 export interface GithubSearchProps {
-  setLoading: (loading: boolean) => void;
+  lang: SupportedLang;
   searchQuery: string;
-  setSearchQuery: (searchQuery: string) => void;
-  commits: githubCommitType[];
-  setCommits: (commits: githubCommitType[] | []) => void;
+  loading: boolean;
+  error: string | null;
+  canRetry: boolean;
+  onSearch: (query: string) => void;
+  onRetry: () => void;
 };
 export interface GithubCardListProps {
+  lang: SupportedLang;
   loading: boolean;
   commits: githubCommitType[];
   searchQuery: string;
 };
 export interface GithubCardProps {
+  lang: SupportedLang;
   commit: githubCommitType;
   searchQuery: string;
 };
 export interface githubCommitType {
-  id: string;
-  queryWord: string;
+  sha?: string;
+  id?: string;
+  queryWord?: string;
   author: {
-    login: string;
+    login?: string;
     avatar_url: string;
   } | null;
   commit: {
@@ -28,7 +35,7 @@ export interface githubCommitType {
       date: string;
       name: string;
     };
-    url: string;
+    url?: string;
   };
   repository: {
     name: string;

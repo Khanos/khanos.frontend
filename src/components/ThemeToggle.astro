@@ -66,7 +66,7 @@ const THEMES = ["Light", "Dark", "System"]
 </style>
 
 <script is:inline>
-  document.addEventListener("astro:page-load", () => {
+  document.addEventListener("DOMContentLoaded", () => {
     let remove = null
     const matchMedia = window.matchMedia("(prefers-color-scheme: dark)")
     const themesMenu = document.getElementById("themes-menu")

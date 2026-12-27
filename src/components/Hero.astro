@@ -135,36 +135,31 @@ const titleLines = hero.title.split(' ').reduce<string[]>((lines, word) => {
   @media (prefers-reduced-motion: reduce) { *, .portrait-image :global(img) { animation: none !important; transition: none !important; } .hero-portrait:hover :global(img), .hero-actions a:hover span { transform: none; } }
 </style>
 <script>
-  document.addEventListener('astro:page-load', () => {
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-mailto-fallback]'));
-    if (!links.length) return;
-    const controller = new AbortController();
-    for (const link of links) {
-      link.addEventListener('click', () => {
-        const targetId = link.dataset.feedbackTarget;
-        const feedback = targetId ? document.getElementById(targetId) : null;
-        const status = feedback?.querySelector<HTMLElement>('[data-mailto-status]');
-        const gmail = feedback?.querySelector<HTMLAnchorElement>('[data-mailto-gmail]');
-        if (!feedback || !status) return;
-        const email = link.dataset.email ?? '';
-        const subject = link.dataset.subject ?? '';
-        const copied = link.dataset.copiedLabel ?? '';
-        const fallback = link.dataset.fallbackLabel ?? '';
-        if (gmail && email) {
-          const params = new URLSearchParams({ view: 'cm', to: email });
-          if (subject) params.set('su', subject);
-          gmail.href = `https://mail.google.com/mail/?${params.toString()}`;
-        }
-        feedback.hidden = false;
-        status.textContent = fallback;
-        if (navigator.clipboard?.writeText && email) {
-          navigator.clipboard.writeText(email).then(
-            () => { status.textContent = copied; },
-            () => { status.textContent = fallback; },
-          );
-        }
-      }, { signal: controller.signal });
-    }
-    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
-  });
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-mailto-fallback]'));
+  for (const link of links) {
+    link.addEventListener('click', () => {
+      const targetId = link.dataset.feedbackTarget;
+      const feedback = targetId ? document.getElementById(targetId) : null;
+      const status = feedback?.querySelector<HTMLElement>('[data-mailto-status]');
+      const gmail = feedback?.querySelector<HTMLAnchorElement>('[data-mailto-gmail]');
+      if (!feedback || !status) return;
+      const email = link.dataset.email ?? '';
+      const subject = link.dataset.subject ?? '';
+      const copied = link.dataset.copiedLabel ?? '';
+      const fallback = link.dataset.fallbackLabel ?? '';
+      if (gmail && email) {
+        const params = new URLSearchParams({ view: 'cm', to: email });
+        if (subject) params.set('su', subject);
+        gmail.href = `https://mail.google.com/mail/?${params.toString()}`;
+      }
+      feedback.hidden = false;
+      status.textContent = fallback;
+      if (navigator.clipboard?.writeText && email) {
+        navigator.clipboard.writeText(email).then(
+          () => { status.textContent = copied; },
+          () => { status.textContent = fallback; },
+        );
+      }
+    });
+  }
 </script>

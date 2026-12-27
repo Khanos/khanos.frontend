@@ -69,11 +69,10 @@ const navItems = [
 </header>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-section-link]"));
-    const sections = links.map(link => document.getElementById(link.dataset.sectionLink!))
-      .filter((section): section is HTMLElement => section !== null);
-    if (!sections.length) return;
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-section-link]"));
+  const sections = links.map(link => document.getElementById(link.dataset.sectionLink!))
+    .filter((section): section is HTMLElement => section !== null);
+  if (sections.length) {
     const updateActive = () => {
       const reached = sections.filter(section => section.getBoundingClientRect().top <= window.innerHeight * .35);
       const active = reached[reached.length - 1] || sections[0];
@@ -93,11 +92,7 @@ const navItems = [
     updateActive();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    document.addEventListener("astro:before-swap", () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    }, { once: true });
-  });
+  }
 </script>
 
 <style>

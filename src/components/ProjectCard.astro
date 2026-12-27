@@ -21,7 +21,7 @@ const href = project.link ?? project.github;
       </div>
     </ProjectDetailsModal>
   ) : (
-    <a class="project-link" href={href} data-astro-reload={href?.startsWith('/url') || undefined}
+    <a class="project-link" href={href}
       target={href?.startsWith('https://') ? '_blank' : undefined}
       rel={href?.startsWith('https://') ? 'noopener noreferrer' : undefined}
       aria-label={`${project.title}: ${project.linkLabel}${href?.startsWith('https://') ? ` (${lab.opensInNewTab})` : ''}`}>

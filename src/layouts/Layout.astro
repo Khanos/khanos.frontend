@@ -5,7 +5,6 @@ import "../styles/blog-editorial.css"
 
 import Header from "../components/Header.astro"
 import Footer from "../components/Footer.astro"
-import { ClientRouter } from "astro:transitions"
 import { setDefaultLang } from '../i18n/ui';
 import { ui } from '../i18n/ui';
 import Analytics from '@vercel/analytics/astro';
@@ -51,7 +50,7 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width" />
-    <script is:inline data-astro-rerun>
+    <script is:inline>
       try {
         const stored = localStorage.getItem('theme');
         const theme = stored === 'light' || stored === 'dark' ? stored : document.documentElement.dataset.portfolioPage === 'true' ? 'dark' : 'light';
@@ -119,7 +118,6 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    {!ownerPage && <ClientRouter />}
     <Analytics />
     <!-- Google Tag Manager -->
     <script>
@@ -178,26 +176,6 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
-        }
-      }
-
-      #header-nav {
-        animation: blur linear both 0.5s;
-        animation-timeline: scroll();
-        animation-range: 0 500px;
-      }
-
-      @keyframes blur {
-        to {
-          backdrop-filter: blur(20px);
-          border-width: 1px;
-          border-color: var(--folio-line);
-          padding: 0.25rem 0.75rem;
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          background-color: var(--folio-surface);
-          border-radius: 9999px;
         }
       }
     </style>
