@@ -9,6 +9,7 @@ const DEFAULT_QUERY = 'cheese';
 const PER_PAGE = 12;
 const MAX_SEARCH_RESULTS = 1000;
 const MAX_CACHE_ENTRIES = 20;
+const CACHE_TTL_MS = 60_000;
 // Mirrors backend guard in khanos.backend GithubService.
 // oxlint-disable-next-line no-control-regex
 const INVALID_QUERY_PATTERN = /[\u0000-\u001f\u007f"\\]/;
@@ -107,7 +108,7 @@ function reducer(state: SearchState, action: SearchAction): SearchState {
 
 export function useGithubCommits(lang: SupportedLang) {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const cacheRef = useRef<Map<string, GithubSearchResult>>(new Map());
+  const cacheRef = useRef<Map<string, { value: GithubSearchResult; expiresAt: number }>>(new Map());
 
   useEffect(() => {
     const labels = ui[lang].github;
@@ -125,11 +126,12 @@ export function useGithubCommits(lang: SupportedLang) {
 
     const cacheKey = `${trimmed}\0${state.page}\0${PER_PAGE}`;
     const cached = cacheRef.current.get(cacheKey);
-    if (cached) {
-      dispatch({ type: 'SUCCESS', commits: cached.items, totalCount: cached.total_count });
+    if (cached && cached.expiresAt > Date.now()) {
+      dispatch({ type: 'SUCCESS', commits: cached.value.items, totalCount: cached.value.total_count });
       return;
     }
 
+    if (cached) cacheRef.current.delete(cacheKey);
     const controller = new AbortController();
     dispatch({ type: 'START_LOADING' });
 
@@ -145,7 +147,7 @@ export function useGithubCommits(lang: SupportedLang) {
           const oldestKey = cache.keys().next().value;
           if (oldestKey !== undefined) cache.delete(oldestKey);
         }
-        cache.set(cacheKey, data);
+        cache.set(cacheKey, { value: data, expiresAt: Date.now() + CACHE_TTL_MS });
         dispatch({ type: 'SUCCESS', commits: data.items, totalCount: data.total_count });
       })
       .catch((error: unknown) => {
@@ -155,7 +157,7 @@ export function useGithubCommits(lang: SupportedLang) {
             dispatch({ type: 'ERROR', message: labels.invalidInputError, canRetry: false });
             return;
           }
-          if (error.status === 503) {
+          if (error.status === 429 || error.status === 503) {
             dispatch({ type: 'ERROR', message: labels.rateLimitError, canRetry: true });
             return;
           }

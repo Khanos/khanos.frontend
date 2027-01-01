@@ -11,7 +11,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Node.js](https://img.shields.io/badge/Node.js-24.x-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![pnpm](https://img.shields.io/badge/pnpm-9.15.9-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
+[![pnpm](https://img.shields.io/badge/pnpm-10.34.11-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
 [![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com)
 
 </div>
@@ -56,7 +56,7 @@ flowchart LR
 
 | Layer | Technology | Notes |
 | --- | --- | --- |
-| Framework & Runtime | Astro `^7.5.3`, Node.js `24.x`, pnpm `9.15.9` | `output: 'server'` deployed with `@astrojs/vercel` |
+| Framework & Runtime | Astro `^7.5.3`, Node.js `24.x`, pnpm `10.34.11` | `output: 'server'` deployed with `@astrojs/vercel` |
 | Interactive UI | React `^18.3.1`, TypeScript `5.5.4` | Selective islands for Lab tools and admin editors |
 | Styling & Typography | Tailwind CSS `3.4.19`, `@tailwindcss/typography`, `@fontsource-variable/onest` | Utility CSS with variable font bundling |
 | Content & Media | `markdown-it`, `sanitize-html`, `sharp`, `@vercel/blob` | Runtime Markdown sanitization and image optimization |
@@ -77,7 +77,7 @@ flowchart LR
 
 ## Quick Start
 
-Requires **Node.js 24.x** and pinned **pnpm 9.15.9**.
+Requires **Node.js 24.x** and pinned **pnpm 10.34.11**.
 
 ```sh
 git clone https://github.com/Khanos/khanos.frontend.git
@@ -165,7 +165,7 @@ Public browser reads omit credentials, check HTTP/JSON contracts, and enforce an
 <details>
 <summary><strong>Testing Architecture & CI Pipeline</strong></summary>
 
-Use pinned `pnpm@9.15.9` and Node.js 24. The same scripts can be run with `npm run` after installing with pnpm; always use `pnpm-lock.yaml` for installs.
+Use pinned `pnpm@10.34.11` and Node.js 24. The same scripts can be run with `npm run` after installing with pnpm; always use `pnpm-lock.yaml` for installs.
 
 - **Vitest (`pnpm test`)**: Covers publication dates, latest-post selection, excerpt cleanup, reading-time estimates, API contracts, and owner-boundary logic.
 - **Playwright (`pnpm test:e2e`)**: Covers homepage hierarchy, article routes, English/Spanish content, navigation active states, responsive layout at `1440px`, `768px`, and `375px`, owner denial/login, CSRF, URL list/create/copy/delete, pagination, old/new redirects, safe provider text, and GitHub failures in both languages.

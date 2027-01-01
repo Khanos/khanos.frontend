@@ -90,6 +90,7 @@ export async function startApiFixture() {
     }
     if (url.pathname.startsWith('/api/github/getCommits/')) {
       const word = decodeURIComponent(url.pathname.slice('/api/github/getCommits/'.length));
+      if (word === 'limited') return error(429);
       if (word === 'upstreamfail') return error(502);
       const commit = {
         author: null,

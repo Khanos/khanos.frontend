@@ -1,4 +1,4 @@
-import { apiJson, backendBase } from './api';
+import { ApiRequestError, apiJson, backendBase } from './api';
 import type { BlogPage, BlogPost, BlogPostSummary } from '../types/blog';
 
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -31,12 +31,37 @@ export function blogAsset(value: string): string {
   if (url.origin === base.origin && url.pathname.startsWith('/blog-assets/')) return url.href;
   return '';
 }
+// Only public, credential-free reads share work. Settled responses belong to the CDN.
+function publicReads<T>(maxBytes: number) {
+  const pending = new Map<string, Promise<T>>();
+  return (url: URL, validate: (data: unknown) => data is T) => {
+    const key = url.href;
+    const existing = pending.get(key);
+    if (existing) return existing;
+    if (pending.size >= 16) return Promise.reject(new ApiRequestError(503));
+    const request = apiJson(url, { credentials: 'omit' }, validate, 8000, maxBytes)
+      .finally(() => pending.delete(key));
+    pending.set(key, request);
+    return request;
+  };
+}
+
+const readPage = publicReads<BlogPage>(2 * 1024 * 1024);
+const readPost = publicReads<BlogPost>(512 * 1024);
+const visible = (post: BlogPostSummary) => Date.parse(post.publishedAt!) <= Date.now();
+
 export function getBlogPage(language: 'en' | 'es', page = 1, limit = 25, sort = 'slug') {
   const url = new URL('blog', backendBase());
   url.search = new URLSearchParams({ language, page: String(page), limit: String(limit), sort }).toString();
-  return apiJson(url, { credentials: 'omit' }, isBlogPage);
+  return readPage(url, (value): value is BlogPage =>
+    isBlogPage(value) && value.pagination.page === page && value.pagination.limit === limit &&
+    value.data.length <= limit && value.data.every(post => post.language === language && visible(post)));
 }
 export function getBlogPost(slug: string) {
-  return apiJson(new URL(`blog/${encodeURIComponent(slug)}`, backendBase()), { credentials: 'omit' }, isBlogPost);
+  if (slug.length > 200 || !/^(en|es)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    return Promise.reject(new ApiRequestError(404));
+  }
+  return readPost(new URL(`blog/${encodeURIComponent(slug)}`, backendBase()), (value): value is BlogPost =>
+    isBlogPost(value) && value.slug === slug && visible(value));
 }
 export const blogCacheControl = 'public, max-age=0, s-maxage=60';

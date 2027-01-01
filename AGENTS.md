@@ -33,7 +33,7 @@ public blog architecture described there.
 
 - Astro with TypeScript, Tailwind CSS, and React interactive islands.
 - Server output with the Vercel adapter; blog articles render on demand from the backend.
-- Node.js `24.x`; package manager pinned to `pnpm@9.15.9` in `package.json`.
+- Node.js `24.x`; package manager pinned to `pnpm@10.34.11` in `package.json`.
 - `pnpm install`: install dependencies.
 - `pnpm dev`: start the development server.
 - `pnpm test`: run Vitest unit tests; `pnpm test:watch`: watch unit tests.

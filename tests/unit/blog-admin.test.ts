@@ -266,3 +266,57 @@ it("preview uses the public renderer and strips scripts, events, embeds and unsa
   );
   expect(response.headers.get("cache-control")).toBe("no-store");
 });
+
+it("matches backend field and UTF-8 limits before forwarding a write", async () => {
+  const valid = {
+    ...input,
+    content: "x".repeat(80_000),
+    excerpt: "x".repeat(1000),
+    slug: "en/" + "x".repeat(197),
+    categories: Array.from({ length: 20 }, (_, i) => String(i).padStart(80, "x")),
+  };
+  expect(await postBody(request(valid))).toEqual(valid);
+  for (const change of [
+    { content: valid.content + "x" },
+    { excerpt: valid.excerpt + "x" },
+    { slug: valid.slug + "x" },
+    { categories: ["a", "a"] },
+    { categories: ["x".repeat(81)] },
+    { categories: [...valid.categories, "extra"] },
+    { language: ["en"] },
+    { status: ["published"] },
+    { publishedAt: "2027-02-29" },
+    { coverImage: "https://example.com/image file.jpg" },
+  ]) {
+    await expect(postBody(request({ ...input, ...change }))).rejects.toMatchObject({ status: 422 });
+  }
+  expect(() => adminQuery(new URL("https://example.com?page=1001"))).toThrow();
+  expect(adminQuery(new URL("https://example.com?page=1000"))).toBe("page=1000&limit=25");
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const { POST } = await import("../../src/pages/api/blog-admin/index");
+  const tooLarge = request({ ...input, content: "ñ".repeat(52_000) });
+  expect((await POST({ request: tooLarge } as any)).status).toBe(413);
+  expect(fetch).not.toHaveBeenCalled();
+  const invalidEncoding = new Request("https://frontend.example", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: Buffer.concat([Buffer.from('{"content":"'), Buffer.from([255]), Buffer.from('"}')]),
+  });
+  await expect(postBody(invalidEncoding)).rejects.toMatchObject({ status: 400 });
+  const result = await preview({ request: request({ content: "x".repeat(80_001) }) } as any);
+  expect(result.status).toBe(422);
+});
+
+it("relays only safe retry timing from a throttled blog operation", async () => {
+  for (const [status, delay, expected] of [[429, "12", "12"], [429, "3601", null], [503, "12", null]] as const) {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      new Response("private", { status, headers: { "Retry-After": delay } }),
+    ));
+    const result = await adminResult(() => blogBackend("blog", request(input), isAdminPost, {}, env));
+    expect(result.status).toBe(status);
+    expect(result.headers.get("retry-after")).toBe(expected);
+    expect(result.headers.get("cache-control")).toBe("no-store");
+    expect(await result.text()).not.toContain("private");
+  }
+});

@@ -140,7 +140,7 @@ counter namespaces or rewrite/revoke mappings implicitly.
 
 ## Local regression gates
 
-Use Node 24.x and pinned pnpm 9.15.9. Run `pnpm test`, `pnpm build`,
+Use Node 24.x and pinned pnpm 10.34.11. Run `pnpm test`, `pnpm build`,
 `pnpm test:runtime`, `pnpm test:e2e` sequentially, then `git diff --check`.
 Unit tests inject admission decisions; generated-handler tests exercise
 the production HTTPS adapter against synthetic fetch responses and scan browser assets for

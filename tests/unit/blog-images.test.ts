@@ -332,3 +332,23 @@ it("renders inserted Blob images immediately through the unchanged safe public p
     }),
   ).toEqual({});
 });
+
+it("fails closed for reused signing credentials and denied upload budgets", async () => {
+  for (const secret of [env.URL_ADMIN_PASSWORD, env.OWNER_API_TOKEN, env.URL_ADMIN_USERNAME]) {
+    expect((await authorizeBlogImageUpload(request(), { ...env, BLOB_READ_WRITE_TOKEN: secret })).status).toBe(503);
+  }
+  const budget = vi.fn();
+  expect((await authorizeBlogImageUpload(request(body({ type: "image/png", size: 0 })), env, budget)).status).toBe(422);
+  expect(budget).not.toHaveBeenCalled();
+  for (const status of [429, 503]) {
+    const limit = vi.fn().mockResolvedValue(new Response(null, { status, headers: { "Retry-After": "9" } }));
+    const response = await authorizeBlogImageUpload(request(), env, limit);
+    expect(response.status).toBe(status);
+    expect(limit).toHaveBeenCalledOnce();
+    expect(limit.mock.calls[0][1]).toBe("upload");
+    if (status === 429) expect(response.headers.get("retry-after")).toBe("9");
+    expect((await authorizeBlogImageUpload(request(body(), false), env, limit)).status).toBe(401);
+    expect(limit).toHaveBeenCalledOnce();
+  }
+  expect(handleUpload).not.toHaveBeenCalled();
+});

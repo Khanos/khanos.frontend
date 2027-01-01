@@ -1,6 +1,7 @@
-import { ApiRequestError, backendBase } from "../services/api";
+import { ApiRequestError, backendBase, validatedRetryAfter } from "../services/api";
 import { privateHeaders, validOwnerToken } from "./backend";
 import {
+  blogLimits,
   inputFields,
   isObject,
   validateBlogInput,
@@ -10,14 +11,15 @@ export class BlogAdminError extends ApiRequestError {
   constructor(
     status: number,
     public fields: Record<string, string> = {},
+    retryAfter?: number,
   ) {
-    super(status);
+    super(status, retryAfter);
   }
 }
 // Bound both incoming JSON and upstream responses; never relay arbitrary provider text.
 export async function readJson(
   body: ReadableStream<Uint8Array> | null,
-  maximum = 512 * 1024,
+  maximum: number = blogLimits.jsonBytes,
 ): Promise<unknown> {
   const reader = body?.getReader();
   if (!reader) throw new BlogAdminError(400);
@@ -29,12 +31,12 @@ export async function readJson(
       if (chunk.done) break;
       size += chunk.value.byteLength;
       if (size > maximum) {
-        await reader.cancel();
+        void reader.cancel().catch(() => {});
         throw new BlogAdminError(413);
       }
       chunks.push(chunk.value);
     }
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)));
   } catch (error) {
     throw error instanceof BlogAdminError ? error : new BlogAdminError(400);
   } finally {
@@ -64,7 +66,7 @@ export function adminQuery(url: URL) {
   for (const [key, fallback, pattern] of [
     ["status", "", /^(draft|published)$/],
     ["language", "", /^(en|es)$/],
-    ["page", "1", /^[1-9]\d{0,5}$/],
+    ["page", "1", /^(?:[1-9]\d{0,2}|1000)$/],
     ["limit", "25", /^(?:[1-9]|[1-4]\d|50)$/],
   ] as const) {
     const value = url.searchParams.get(key) ?? fallback;
@@ -77,6 +79,54 @@ export function adminQuery(url: URL) {
   }
   return query.toString();
 }
+async function backendError(response: Response) {
+  const fields: Record<string, string> = {};
+  // Only field names are accepted from validation errors, never messages/values.
+  if ([400, 422].includes(response.status)) {
+    const data = await readJson(response.body, 64 * 1024).catch(() => null);
+    if (isObject(data)) {
+      const errors = data.errors || data.fields;
+      if (isObject(errors))
+        for (const key of inputFields)
+          if (key in errors)
+            fields[key] = "Rejected by the backend. Check this field.";
+    }
+  } else await response.body?.cancel();
+  return new BlogAdminError(
+    response.status,
+    fields,
+    response.status === 429
+      ? validatedRetryAfter(response.headers.get("retry-after"))
+      : undefined,
+  );
+}
+
+async function backendResult<T>(response: Response, method: string | undefined, validate: (data: unknown) => data is T): Promise<T> {
+  if (!response.ok) throw await backendError(response);
+  if (method === "DELETE") {
+    await response.body?.cancel();
+    return undefined as T;
+  }
+  let data: unknown;
+  try {
+    data = await readJson(response.body, 2 * 1024 * 1024);
+  } catch {
+    throw new BlogAdminError(502);
+  }
+  if (!validate(data)) throw new BlogAdminError(502);
+  return data;
+}
+
+function backendSignal(request: Request, env: NodeJS.ProcessEnv) {
+  const timeout = Number(env.BACKEND_TIMEOUT_MS || "8000");
+  if (!Number.isInteger(timeout) || timeout < 1 || timeout > 30000)
+    throw new BlogAdminError(503);
+  return AbortSignal.any([
+    request.signal,
+    AbortSignal.timeout(timeout),
+  ]);
+}
+
 export async function blogBackend<T>(
   path: string,
   request: Request,
@@ -85,13 +135,7 @@ export async function blogBackend<T>(
   env = process.env,
 ): Promise<T> {
   if (!validOwnerToken(env.OWNER_API_TOKEN)) throw new BlogAdminError(503);
-  const timeout = Number(env.BACKEND_TIMEOUT_MS || "8000");
-  if (!Number.isInteger(timeout) || timeout < 1 || timeout > 30000)
-    throw new BlogAdminError(503);
-  const signal = AbortSignal.any([
-    request.signal,
-    AbortSignal.timeout(timeout),
-  ]);
+  const signal = backendSignal(request, env);
   try {
     const response = await fetch(
       new URL(
@@ -114,33 +158,7 @@ export async function blogBackend<T>(
         },
       },
     );
-    if (!response.ok) {
-      const fields: Record<string, string> = {};
-      // Only field names are accepted from validation errors, never messages/values.
-      if ([400, 422].includes(response.status)) {
-        const data = await readJson(response.body, 64 * 1024).catch(() => null);
-        if (isObject(data)) {
-          const errors = data.errors || data.fields;
-          if (isObject(errors))
-            for (const key of inputFields)
-              if (key in errors)
-                fields[key] = "Rejected by the backend. Check this field.";
-        }
-      } else await response.body?.cancel();
-      throw new BlogAdminError(response.status, fields);
-    }
-    if (init.method === "DELETE") {
-      await response.body?.cancel();
-      return undefined as T;
-    }
-    let data: unknown;
-    try {
-      data = await readJson(response.body, 2 * 1024 * 1024);
-    } catch {
-      throw new BlogAdminError(502);
-    }
-    if (!validate(data)) throw new BlogAdminError(502);
-    return data;
+    return await backendResult(response, init.method, validate);
   } catch (error) {
     if (error instanceof ApiRequestError) throw error;
     throw new BlogAdminError(signal.aborted ? 504 : 502);
@@ -164,13 +182,16 @@ export async function adminResult(work: () => Promise<unknown>) {
       422: "Check the highlighted fields. The backend rejected this post.",
       429: "Too many requests. Wait a moment and try again.",
     };
+    const headers = new Headers(privateHeaders);
+    if (status === 429 && error instanceof BlogAdminError && error.retryAfter)
+      headers.set("Retry-After", String(error.retryAfter));
     return Response.json(
       {
         error:
           messages[status] || "Blog service unavailable. Try again shortly.",
         fields: error instanceof BlogAdminError ? error.fields : {},
       },
-      { status, headers: privateHeaders },
+      { status, headers },
     );
   }
 }

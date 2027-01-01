@@ -18,7 +18,7 @@ export const searchGithubCommits = async (
   const url = new URL(`github/getCommits/${encodeURIComponent(search)}`, backendBase());
   if (options?.page && options.page > 1) url.searchParams.set('page', String(options.page));
   if (options?.perPage) url.searchParams.set('per_page', String(options.perPage));
-  return apiJson(url, { credentials: 'omit', signal: options?.signal }, isGithubSearch);
+  return apiJson(url, { credentials: 'omit', signal: options?.signal }, isGithubSearch, 8000, 2 * 1024 * 1024);
 };
 export const getUrlData = async (urlId: string) => {
   const code = normalizedCode(urlId);
