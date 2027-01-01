@@ -72,3 +72,58 @@ it.each(['es', 'en'])('renders a single trusted %s fire lab outside code', lang 
   expect(html.match(/<fire-lab[^>]*>/g)).toEqual(['<fire-lab lang="' + lang + '">']);
   expect(html).not.toContain('onclick');
 });
+
+it('coalesces overlapping public reads only and releases failed requests', async () => {
+  const fetch = vi.fn().mockImplementation(async () => Response.json(post));
+  vi.stubGlobal('fetch', fetch);
+  await Promise.all(Array.from({ length: 10 }, () => getBlogPost(post.slug)));
+  expect(fetch).toHaveBeenCalledTimes(1);
+  fetch.mockResolvedValueOnce(Response.json({}, { status: 503 }));
+  await expect(getBlogPost(post.slug)).rejects.toMatchObject({ status: 503 });
+  await expect(getBlogPost(post.slug)).resolves.toEqual(post);
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('separates language, page and sort, and rejects foreign or scheduled posts', async () => {
+  const fetch = vi.fn().mockImplementation(async (url: URL) => Response.json({
+    data: [], pagination: { page: Number(url.searchParams.get('page')), limit: 25, total: 0, pages: 0 },
+  }));
+  vi.stubGlobal('fetch', fetch);
+  await Promise.all([getBlogPage('es'), getBlogPage('en'), getBlogPage('en', 2), getBlogPage('en', 1, 25, 'publishedAt')]);
+  expect(fetch).toHaveBeenCalledTimes(4);
+  for (const invalid of [blogPosts[1], { ...post, publishedAt: '2999-01-01T00:00:00Z' }, { ...post, content: 'a'.repeat(524288) }]) {
+    fetch.mockResolvedValueOnce(Response.json(invalid));
+    await expect(getBlogPost(post.slug)).rejects.toMatchObject({ status: 502 });
+  }
+  await expect(getBlogPost('en/' + 'a'.repeat(198))).rejects.toMatchObject({ status: 404 });
+  expect(fetch).toHaveBeenCalledTimes(7);
+});
+
+it('stops sitemap fan-out before returning a partial index', async () => {
+  const { GET } = await import('../../src/pages/blog-sitemap.xml');
+  const fetch = vi.fn().mockResolvedValue(Response.json({
+    data: [], pagination: { page: 1, limit: 100, total: 1001, pages: 11 },
+  }));
+  vi.stubGlobal('fetch', fetch);
+  const response = await GET({ url: new URL('https://example.com/blog-sitemap.xml') } as Parameters<typeof GET>[0]);
+  expect(response.status).toBe(503);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('bounds concurrent distinct articles without charging duplicate reads', async () => {
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  const fetch = vi.fn(async (url: URL) => {
+    await wait;
+    return Response.json({ ...post, slug: decodeURIComponent(url.pathname.split('/').pop()!) });
+  });
+  vi.stubGlobal('fetch', fetch);
+  const pending = Array.from({ length: 16 }, (_, i) => getBlogPost('en/test-' + i));
+  pending.push(getBlogPost('en/test-0'));
+  await expect(getBlogPost('en/excess')).rejects.toMatchObject({ status: 503 });
+  expect(fetch).toHaveBeenCalledTimes(16);
+  release();
+  await Promise.all(pending);
+  await expect(getBlogPost('en/recovered')).resolves.toMatchObject({ slug: 'en/recovered' });
+});

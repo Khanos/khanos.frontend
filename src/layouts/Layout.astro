@@ -118,7 +118,7 @@ const rssEsUrl = new URL('/rss.xml?lang=es', site).href;
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    <Analytics />
+    {!ownerPage && <Analytics />}
     <!-- Google Tag Manager -->
     <script>
       import { loadGTM } from '../scripts/gtm.ts';

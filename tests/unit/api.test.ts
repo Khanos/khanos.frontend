@@ -135,3 +135,11 @@ it('highlights literal text, including regex characters, without generating HTML
   expect(parts.map(part => part.text).join('')).toBe(source);
   expect(parts.filter(part => part.match).map(part => part.text)).toEqual(['fix[parser]', 'FIX[parser]']);
 });
+it('limits GitHub responses before parsing or caching them', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({
+    total_count: 0, incomplete_results: false, items: [], extra: 'x'.repeat(2 * 1024 * 1024),
+  }));
+  vi.stubGlobal('fetch', fetch);
+  await expect(searchGithubCommits('large')).rejects.toMatchObject({ status: 502 });
+  expect(fetch).toHaveBeenCalledOnce();
+});

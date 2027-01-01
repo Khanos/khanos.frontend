@@ -368,3 +368,33 @@ test("dashboard pagination/filters and disabled save state use the agreed endpoi
   await context.close();
   await api.dispose();
 });
+
+test("oversized UTF-8 content stays in the editor without preview or write requests", async ({ browser }) => {
+  const context = await browser.newContext({ httpCredentials: owner });
+  const page = await context.newPage();
+  const posts: string[] = [];
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== "127.0.0.1") return route.abort();
+    if (url.pathname.startsWith("/api/blog-admin") && route.request().method() === "POST")
+      posts.push(url.pathname);
+    return route.continue();
+  });
+  await page.goto("/admin/blog/new");
+  await page.getByLabel("Title", { exact: false }).fill("Limits");
+  const slug = page.getByLabel("Slug", { exact: false });
+  await expect(slug).toHaveValue("en/limits");
+  await expect(slug).toHaveAttribute("maxlength", "200");
+  await expect(page.getByLabel("Excerpt", { exact: true })).toHaveAttribute("maxlength", "1000");
+  await page.getByLabel("Cover image URL", { exact: false }).fill("https://example.com/cover.jpg");
+  const markdown = page.getByLabel("Markdown", { exact: true });
+  await expect(markdown).toHaveAttribute("maxlength", "80000");
+  const text = "ñ".repeat(52_000);
+  await markdown.fill(text);
+  await expect(page.locator(".admin-preview")).toContainText("100 KiB");
+  await page.getByRole("button", { name: "Save Draft" }).click();
+  await expect(page.getByRole("alert")).toContainText("100 KiB");
+  await expect(markdown).toHaveValue(text);
+  expect(posts).toEqual([]);
+  await context.close();
+});

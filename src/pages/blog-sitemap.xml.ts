@@ -7,8 +7,10 @@ export const GET: APIRoute = async ({ site, url }) => {
     const entries: string[] = [];
     for (const language of ['en', 'es'] as const) {
       let page = 1;
-      while (page <= 1000) {
+      while (page <= 10) {
         const result = await getBlogPage(language, page, 100);
+        // Split the sitemap before exceeding 1,000 articles per language.
+        if (result.pagination.pages > 10) throw new Error('Sitemap page budget exceeded');
         for (const post of result.data) {
           const location = new URL(`/blog/${post.slug}`, site || url.origin).href;
           // Slugs are restricted to language, letters, digits and hyphens by the response guard.

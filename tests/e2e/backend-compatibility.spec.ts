@@ -143,6 +143,8 @@ for (const lang of ['en', 'es']) {
     await search('fix[parser]/?bug#');
     await expect(page.locator('h3')).toHaveCount(1);
     await expect(page.locator('main')).toContainText('Fixture result fix[parser]/?bug#');
+    await search('limited');
+    await expect(page.getByRole('alert')).toContainText(lang === 'en' ? 'GitHub rate limit' : 'límite de peticiones');
     await search('upstreamfail');
     await expect(page.getByRole('alert')).toBeVisible();
     await expect(page.locator('h3')).toHaveCount(0);
@@ -198,4 +200,26 @@ test('public short links support padded legacy and large codes with truthful mis
   const mismatch = await request.get('/0042', { maxRedirects: 0 });
   expect(mismatch.status()).toBe(502);
   expect(mismatch.headers().location).toBeUndefined();
+});
+
+test('GitHub reuses results only within the client cache lifetime', async ({ page }) => {
+  await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+  await page.clock.install();
+  let requests = 0;
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/github/getCommits/cheese') requests++;
+  });
+  await page.goto('/github?lang=en');
+  await expect(page.locator('main')).toContainText('Fixture result cheese');
+  for (const expected of [1, 2]) {
+    const input = page.locator('#search');
+    await input.fill('nomatches');
+    await input.press('Enter');
+    await expect(page.getByRole('status')).toContainText('No commits found.');
+    if (expected === 2) await page.clock.fastForward(61_000);
+    await input.fill('cheese');
+    await input.press('Enter');
+    await expect(page.locator('main')).toContainText('Fixture result cheese');
+    expect(requests).toBe(expected);
+  }
 });

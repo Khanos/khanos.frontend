@@ -4,6 +4,7 @@ import type { BlogPost } from "../../types/blog";
 import { blogAsset } from "../../services/blog";
 import type { BlogInput } from "../../services/blog-admin-contract";
 import {
+  blogLimits,
   isAdminPost,
   isObject,
   suggestSlug,
@@ -56,6 +57,150 @@ function fromPost(post: BlogPost): Form {
     publicationDate: localDate(post.publishedAt),
   };
 }
+type ImageTarget =
+  | { kind: "cover"; file?: never }
+  | { kind: "inline"; file?: File; selection: EditorSelection };
+
+function publicationTime(
+  date: string,
+  status: BlogInput["status"],
+  previous?: string,
+) {
+  if (!date)
+    return status === "published" && previous
+      ? new Date().toISOString()
+      : undefined;
+  const parsed = new Date(date);
+  if (!Number.isFinite(parsed.getTime())) return null;
+  return previous && localDate(previous) === date
+    ? previous
+    : parsed.toISOString();
+}
+
+function confirmSave(
+  post: BlogPost | null,
+  slug: string,
+  status: BlogInput["status"],
+) {
+  if (!post) return true;
+  if (
+    post.slug !== slug &&
+    !window.confirm(
+      "Changing this slug changes the public URL. Existing links will stop working. Continue?",
+    )
+  )
+    return false;
+  if (status === "draft" && post.status === "published")
+    return window.confirm(
+      "Save as draft? This removes the article from the public blog until you publish it again.",
+    );
+  return true;
+}
+
+function persistPost(post: BlogPost | null, payload: string) {
+  return adminRequest(
+    post ? `/${post.id}` : "",
+    { method: post ? "PATCH" : "POST", body: payload },
+    isAdminPost,
+  );
+}
+
+function EditorHeader({
+  post,
+  error,
+  success,
+}: {
+  post: BlogPost | null;
+  error: string;
+  success: string;
+}) {
+  return (
+    <>
+      <a href="/admin/blog" className="admin-back">
+        ← All posts
+      </a>
+      <div className="admin-heading">
+        <div>
+          <p className="admin-eyebrow">Private workspace</p>
+          <h1>{post ? "Edit post" : "New post"}</h1>
+        </div>
+        <span className="admin-badge">
+          {post ? publicationLabel(post) : "Unsaved draft"}
+        </span>
+      </div>
+      {post && (
+        <p className="admin-muted">
+          Updated {formatDate(post.updatedAt)}
+          {post.publishedAt && ` · Publication ${formatDate(post.publishedAt)}`}
+        </p>
+      )}
+      {error && (
+        <p className="admin-notice error" role="alert">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className="admin-notice" role="status">
+          {success}
+        </p>
+      )}
+    </>
+  );
+}
+
+function EditorActions({
+  busy,
+  dirty,
+  publicationDate,
+  now,
+  canDelete,
+  onPublish,
+  onDelete,
+}: {
+  busy: string;
+  dirty: boolean;
+  publicationDate: string;
+  now: number;
+  canDelete: boolean;
+  onPublish: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="admin-actions admin-save">
+      <button className="admin-button" type="submit">
+        {busy === "draft" ? "Saving…" : "Save Draft"}
+      </button>
+      <button
+        className="admin-button primary"
+        type="button"
+        onClick={onPublish}
+      >
+        {busy === "published"
+          ? "Publishing…"
+          : publicationDate && Date.parse(publicationDate) > now
+            ? "Schedule publication"
+            : "Publish"}
+      </button>
+      {canDelete && (
+        <button
+          className="admin-button danger"
+          type="button"
+          onClick={onDelete}
+        >
+          {busy === "delete" ? "Deleting…" : "Delete post"}
+        </button>
+      )}
+      <span className="admin-muted" role="status">
+        {busy
+          ? "Saving changes…"
+          : dirty
+            ? "Unsaved changes"
+            : "All changes saved"}
+      </span>
+    </div>
+  );
+}
+
 export default function Editor({ id }: { id?: string }) {
   const [post, setPost] = useState<BlogPost | null>(null);
   const [form, setForm] = useState<Form>(empty);
@@ -71,11 +216,10 @@ export default function Editor({ id }: { id?: string }) {
   const [preview, setPreview] = useState("");
   const [previewState, setPreviewState] = useState("");
   const [now, setNow] = useState(() => Date.now());
-  const [imageTarget, setImageTarget] = useState<{
-    kind: "cover" | "inline";
-    file?: File;
-    selection?: EditorSelection;
-  } | null>(null);
+  const [imageTarget, setImageTarget] = useState<ImageTarget | null>(null);
+  const blocked = !!busy || !!imageTarget;
+  const published = post?.status === "published";
+  const slugLocked = published && !unlockSlug;
   const editor = useRef<HTMLTextAreaElement>(null);
   const selection = useRef<EditorSelection>({ start: 0, end: 0 });
   const restoreSelection = useRef<EditorSelection | null>(null);
@@ -162,11 +306,16 @@ export default function Editor({ id }: { id?: string }) {
       }
       setPreviewState("Updating preview…");
       timer = setTimeout(() => {
+        const body = JSON.stringify({ content: form.content });
+        if (new TextEncoder().encode(body).length > blogLimits.jsonBytes) {
+          setPreviewState("Preview exceeds the 100 KiB request limit.");
+          return;
+        }
         adminRequest(
           "/preview",
           {
             method: "POST",
-            body: JSON.stringify({ content: form.content }),
+            body,
             signal: controller.signal,
           },
           (value): value is { html: string } =>
@@ -209,7 +358,7 @@ export default function Editor({ id }: { id?: string }) {
       };
   }
   function addInlineImage(file?: File) {
-    if (busy || imageTarget) return;
+    if (blocked) return;
     rememberSelection();
     setImageTarget({
       kind: "inline",
@@ -218,44 +367,37 @@ export default function Editor({ id }: { id?: string }) {
     });
   }
   function finishImage(url?: string, alt = "") {
-    if (imageTarget?.selection)
+    if (!imageTarget) return;
+    if (imageTarget.kind === "inline") {
       selection.current = { ...imageTarget.selection };
-    if (url && imageTarget?.kind === "cover") change("coverImage", url);
-    if (url && imageTarget?.kind === "inline") {
-      const inserted = insertMarkdownImage(
-        form.content,
-        imageTarget.selection!,
-        alt,
-        url,
-      );
-      if (inserted.content.length > 400000)
-        throw new Error("This image would exceed the article length limit.");
-      change("content", inserted.content);
-      selection.current = { start: inserted.cursor, end: inserted.cursor };
-    }
-    if (imageTarget?.kind === "inline")
+      if (url) {
+        const inserted = insertMarkdownImage(
+          form.content,
+          imageTarget.selection,
+          alt,
+          url,
+        );
+        if (inserted.content.length > blogLimits.content)
+          throw new Error("This image would exceed the article length limit.");
+        change("content", inserted.content);
+        selection.current = { start: inserted.cursor, end: inserted.cursor };
+      }
       restoreSelection.current = { ...selection.current };
+    } else if (url) {
+      change("coverImage", url);
+    }
     setImageTarget(null);
   }
-  async function save(status: "draft" | "published") {
-    if (busy || imageTarget) return;
-    setError("");
-    setSuccess("");
-    setFields({});
-    let publishedAt: string | undefined;
-    if (form.publicationDate) {
-      const parsed = new Date(form.publicationDate);
-      if (!Number.isFinite(parsed.getTime())) {
-        setFields({ publishedAt: "Enter a valid publication date." });
-        return;
-      }
-      publishedAt =
-        post?.publishedAt &&
-        localDate(post.publishedAt) === form.publicationDate
-          ? post.publishedAt
-          : parsed.toISOString();
-    } else if (status === "published" && post?.publishedAt)
-      publishedAt = new Date().toISOString();
+  function preparePayload(status: BlogInput["status"]) {
+    const publishedAt = publicationTime(
+      form.publicationDate,
+      status,
+      post?.publishedAt,
+    );
+    if (publishedAt === null) {
+      setFields({ publishedAt: "Enter a valid publication date." });
+      return null;
+    }
     const { publicationDate, categories, ...values } = form;
     const body: BlogInput = {
       ...values,
@@ -274,31 +416,27 @@ export default function Editor({ id }: { id?: string }) {
     if (Object.keys(validation).length) {
       setFields(validation);
       setError("Check the highlighted fields.");
-      return;
+      return null;
     }
-    if (
-      post &&
-      post.slug !== body.slug &&
-      !window.confirm(
-        "Changing this slug changes the public URL. Existing links will stop working. Continue?",
-      )
-    )
-      return;
-    if (
-      status === "draft" &&
-      post?.status === "published" &&
-      !window.confirm(
-        "Save as draft? This removes the article from the public blog until you publish it again.",
-      )
-    )
-      return;
+    const payload = JSON.stringify(body);
+    if (new TextEncoder().encode(payload).length > blogLimits.jsonBytes) {
+      setError(
+        "Post exceeds the 100 KiB JSON limit. Shorten it before saving.",
+      );
+      return null;
+    }
+    return payload;
+  }
+  async function save(status: BlogInput["status"]) {
+    if (blocked) return;
+    setError("");
+    setSuccess("");
+    setFields({});
+    const payload = preparePayload(status);
+    if (!payload || !confirmSave(post, form.slug, status)) return;
     setBusy(status);
     try {
-      const saved = await adminRequest(
-        post ? `/${post.id}` : "",
-        { method: post ? "PATCH" : "POST", body: JSON.stringify(body) },
-        isAdminPost,
-      );
+      const saved = await persistPost(post, payload);
       const next = fromPost(saved);
       setPost(saved);
       setForm(next);
@@ -384,42 +522,15 @@ export default function Editor({ id }: { id?: string }) {
     );
   return (
     <div className="blog-admin">
-      <a href="/admin/blog" className="admin-back">
-        ← All posts
-      </a>
-      <div className="admin-heading">
-        <div>
-          <p className="admin-eyebrow">Private workspace</p>
-          <h1>{post ? "Edit post" : "New post"}</h1>
-        </div>
-        <span className="admin-badge">
-          {post ? publicationLabel(post) : "Unsaved draft"}
-        </span>
-      </div>
-      {post && (
-        <p className="admin-muted">
-          Updated {formatDate(post.updatedAt)}
-          {post.publishedAt && ` · Publication ${formatDate(post.publishedAt)}`}
-        </p>
-      )}
-      {error && (
-        <p className="admin-notice error" role="alert">
-          {error}
-        </p>
-      )}
-      {success && (
-        <p className="admin-notice" role="status">
-          {success}
-        </p>
-      )}
+      <EditorHeader post={post} error={error} success={success} />
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (!busy && !imageTarget) void save("draft");
+          void save("draft");
         }}
         noValidate
       >
-        <fieldset disabled={!!busy || !!imageTarget}>
+        <fieldset disabled={blocked}>
           <div className="admin-fields">
             <label className="admin-wide">
               <span>
@@ -439,7 +550,7 @@ export default function Editor({ id }: { id?: string }) {
               <select
                 aria-label="Language"
                 value={form.language}
-                disabled={post?.status === "published" && !unlockSlug}
+                disabled={slugLocked}
                 onChange={(event) =>
                   change("language", event.target.value as "en" | "es")
                 }
@@ -455,18 +566,18 @@ export default function Editor({ id }: { id?: string }) {
               </span>
               <input
                 value={form.slug}
-                disabled={post?.status === "published" && !unlockSlug}
+                disabled={slugLocked}
                 onChange={(event) => {
                   setManualSlug(true);
                   change("slug", event.target.value);
                 }}
                 required
-                maxLength={240}
+                maxLength={blogLimits.slug}
                 {...accessibility("slug")}
               />
               {fieldError("slug")}
             </label>
-            {post?.status === "published" ? (
+            {published ? (
               <div className="admin-wide admin-notice">
                 <label className="admin-check">
                   <input
@@ -549,7 +660,7 @@ export default function Editor({ id }: { id?: string }) {
                 rows={3}
                 value={form.excerpt}
                 onChange={(event) => change("excerpt", event.target.value)}
-                maxLength={2000}
+                maxLength={blogLimits.excerpt}
                 {...accessibility("excerpt")}
               />
               {fieldError("excerpt")}
@@ -612,7 +723,7 @@ export default function Editor({ id }: { id?: string }) {
                   if (file) addInlineImage(file);
                 }}
                 required
-                maxLength={400000}
+                maxLength={blogLimits.content}
                 {...accessibility("content")}
               />
               {fieldError("content")}
@@ -630,39 +741,15 @@ export default function Editor({ id }: { id?: string }) {
               />
             </section>
           </div>
-          <div className="admin-actions admin-save">
-            <button className="admin-button" type="submit">
-              {busy === "draft" ? "Saving…" : "Save Draft"}
-            </button>
-            <button
-              className="admin-button primary"
-              type="button"
-              onClick={() => save("published")}
-            >
-              {busy === "published"
-                ? "Publishing…"
-                : form.publicationDate &&
-                    Date.parse(form.publicationDate) > now
-                  ? "Schedule publication"
-                  : "Publish"}
-            </button>
-            {post && (
-              <button
-                className="admin-button danger"
-                type="button"
-                onClick={remove}
-              >
-                {busy === "delete" ? "Deleting…" : "Delete post"}
-              </button>
-            )}
-            <span className="admin-muted" role="status">
-              {busy
-                ? "Saving changes…"
-                : dirty
-                  ? "Unsaved changes"
-                  : "All changes saved"}
-            </span>
-          </div>
+          <EditorActions
+            busy={busy}
+            dirty={dirty}
+            publicationDate={form.publicationDate}
+            now={now}
+            canDelete={!!post}
+            onPublish={() => save("published")}
+            onDelete={remove}
+          />
         </fieldset>
       </form>
       {imageTarget && (

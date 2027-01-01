@@ -60,13 +60,12 @@ assigns it. Saving an existing publication as draft requires confirmation.
 
 ## Backend integration notes
 
-The supplied field/endpoint contract is unchanged. Response envelopes and
-validation limits were unspecified; confirm these details with the backend
-implementation before real owner writes:
+Deploy the backend with upload admission support before this frontend.
+Check the following contracts in an isolated preview before owner writes.
 
 - GET `/api/blog/admin` uses the same envelope as the existing public list:
   `{ data: BlogPostSummary[], pagination: { page, limit, total, pages } }`.
-  Filters: `status=draft|published`, `language=en|es`, positive page, limit 1–50
+  Filters: `status=draft|published`, `language=en|es`, page 1–1000, limit 1–50
   (UI uses 25). Scheduled posts remain under the published filter.
 - GET `/api/blog/admin/:id`, POST `/api/blog`, and PATCH `/api/blog/:id` return a
   full `BlogPost` directly. ID format follows the existing frontend contract:
@@ -81,10 +80,10 @@ implementation before real owner writes:
   The proxy exposes only known field names with frontend messages; arbitrary
   backend error text and values are never relayed. Other validation shapes show
   a general validation message. Array issue details are not currently mapped.
-- Frontend limits: title 300 chars, author 200, excerpt 2000, slug 240,
-  HTTPS cover URL 2048, content 400000, categories up to 30 of 100 chars each;
-  incoming JSON maximum 512 KiB. Title/content/cover are required for drafts and
-  publications. These are frontend bounds, not an asserted backend contract.
+- Frontend limits: title 300 chars, author 200, excerpt 1000, slug 200,
+  HTTPS cover URL 2048, content 80000, up to 20 unique categories of 80 chars each,
+  maximum serialized JSON size 100 KiB in UTF-8. Title/content/cover are required for drafts and
+  publications.
   Existing backend-relative covers are resolved to absolute HTTPS URLs in the
   editor; covers on external HTTPS hosts need no new image upload abstraction.
 - The backend must enforce unique slugs and exclude drafts and future-dated
@@ -169,3 +168,16 @@ live MongoDB write test was performed. Run the build and dev browser suite
 sequentially: concurrent runs share Vite's dependency cache and can mix React
 production/development runtimes. The standalone rerun passed all browser checks.
 Place [[fire-lab:es]] or [[fire-lab:en]] in its own Markdown paragraph. Only the first demo mounts. Preview and articles use the same local component.
+
+## Public reads and maintenance
+
+The public client merges simultaneous GETs by full URL within an instance.
+It admits 16 different pending pages and 16 articles. The CDN retains the
+existing 60-second policy. Private responses use no-store. Split the dynamic
+sitemap before any language exceeds 1,000 articles. An oversized index returns
+an uncached 503 to avoid serving an incomplete document.
+
+Review dependency changes weekly. Use the pinned pnpm version, frozen install,
+audit, lint, unit tests, build, runtime and browser checks. If owner changes
+fail after rollout, restore the previous frontend before reverting the backend.
+Keep credentials and Blob stores separate in isolated previews.

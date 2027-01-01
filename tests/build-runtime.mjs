@@ -35,7 +35,7 @@ globalThis.fetch = async (input, init = {}) => {
     const body = JSON.parse(init.body);
     assert.equal(body.clientIp, '192.0.2.1');
     assert.equal(body.environment, 'production');
-    assert.ok(['aggregate', 'owner', 'failure', 'resolver'].includes(body.kind));
+    assert.ok(['aggregate', 'owner', 'failure', 'resolver', 'upload'].includes(body.kind));
     assert.equal(init.redirect, 'error');
     return new Response(null, { status: admissionMode === 'limited' ? 429 : admissionMode === 'missing' ? 404 : admissionMode === 'unavailable' ? 503 : 204 });
   }
@@ -72,7 +72,10 @@ globalThis.fetch = async (input, init = {}) => {
     const language = url.searchParams.get('language');
     const posts = blogPosts.filter(post => !language || post.language === language);
     const summaries = posts.map(({ content, ...summary }) => summary);
-    return Response.json({ data: summaries, pagination: { page: 1, limit: Number(url.searchParams.get('limit') || 25), total: posts.length, pages: 1 } });
+    const page = Number(url.searchParams.get('page') || 1);
+    const limit = Number(url.searchParams.get('limit') || 25);
+    return Response.json({ data: summaries.slice((page - 1) * limit, page * limit),
+      pagination: { page, limit, total: posts.length, pages: Math.ceil(posts.length / limit) } });
   }
   if (url.pathname.startsWith('/api/blog/')) {
     const slug = decodeURIComponent(url.pathname.slice('/api/blog/'.length));
@@ -103,12 +106,17 @@ for (const location of publicPages) {
 }
 const archive = await handler.fetch(new Request(`${site}/blog/?lang=es`));
 assert.equal(archive.status, 200);
+assert.match(archive.headers.get('content-security-policy'), /object-src 'none'/);
+assert.equal(archive.headers.get('x-content-type-options'), 'nosniff');
+assert.equal(archive.headers.get('referrer-policy'), 'same-origin');
+assert.match(archive.headers.get('permissions-policy'), /camera=\(\)/);
 assert.ok((await archive.text()).includes(`<link rel="canonical" href="${site}/blog?lang=es">`));
 for (const language of ['en', 'es']) {
   const slug = `${language}/6-state-of-devs-2026-ai-workflow`;
   const response = await handler.fetch(new Request(`https://epilef.app/blog/${slug}`));
   assert.equal(response.status, 200, 'Built article must render without a fallback redirect');
   const html = await response.text();
+  assert.ok(html.includes('<vercel-analytics'));
   assert.ok(html.includes(`<title>${language === 'es' ? 'Artículo' : 'Article'} 6 | khanos_</title>`));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(!html.includes('Your App Name'));
@@ -128,6 +136,11 @@ assert.match(rss.headers.get('content-type') || '', /application\/rss\+xml/);
 const rssBody = await rss.text();
 assert.ok(rssBody.includes('<rss version="2.0"'));
 assert.ok(rssBody.includes(`${site}/blog/en/6-state-of-devs-2026-ai-workflow`));
+const spanishFeed = await handler.fetch(new Request('https://www.epilef.app/rss.xml?lang=es'));
+assert.equal(spanishFeed.status, 200);
+const spanishXml = await spanishFeed.text();
+assert.ok(spanishXml.includes(`${site}/blog/es/6-state-of-devs-2026-ai-workflow`));
+assert.ok(!spanishXml.includes(`${site}/blog/en/`));
 const svgPage = await handler.fetch(new Request('https://www.epilef.app/svgToComponent'));
 assert.equal(svgPage.status, 200);
 const svgHtml = await svgPage.text();
@@ -157,7 +170,11 @@ for (const path of ['/admin/blog', '/admin/blog/new', `/admin/blog/${adminPost.i
   const response = await handler.fetch(adminRequest(path));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.ok(!(await response.text()).includes(token));
+  const body = await response.text();
+  assert.ok(!body.includes(token));
+  assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  assert.doesNotMatch(body, /<vercel-analytics|_vercel\/insights\/script\.js/);
+  assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
 }
 const codePreview = await handler.fetch(adminRequest('/api/blog-admin/preview', 'POST', { content: '```javascript\nconst value = "<script>";\n```' }));
 assert.equal(codePreview.status, 200);

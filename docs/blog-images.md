@@ -40,6 +40,14 @@ executing the route, applies no-store/noindex/frame protection, and fails closed
 The handler independently calls the same `authorizeOwner` function as defense
 in depth. Anonymous callers and cross-origin mutations cannot obtain tokens.
 
+After owner and metadata validation, the server calls backend admission with
+`kind=upload` before signing. Configure `UPLOAD_MAX_PER_HOUR` on the backend
+(default 30 across clients per environment, 0 to pause new grants). A 429
+means the window is full, a 503 means admission is unavailable. Grants can
+outlive a pause by ten minutes. Track actual bytes and operations in Blob.
+Review abandoned objects against draft, scheduled and public references.
+Obtain approval before deleting anything.
+
 The route accepts at most 16 KiB of JSON authorization metadata. It accepts only
 the SDK's `blob.generate-client-token` event, one safe image path, non-multipart
 uploads and valid MIME/size metadata. It never proxies image bytes. The official
